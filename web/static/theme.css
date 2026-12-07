@@ -143,3 +143,20 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+
+[data-theme="dark"] #main[data-view="results"] .result-controls,
+[data-theme="dark"] :is(.metric-legend > div, .research-review dl > div, .training-panel,
+  .priority-row, .research-workflow > li, .research-reference, .ranking-link) {
+  background: var(--soft-surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] #main[data-view="experiment"] :is(
+  .compact-target, .ranking-list .target, .direction-tabs button[aria-pressed="true"]) {
+  background: var(--active-surface);
+  border-color: var(--accent);
+}
+
+[data-theme="dark"] :is(.research-review summary, .notice strong, .ranking-more summary, .research-reference) {
+  color: var(--accent);
+}
