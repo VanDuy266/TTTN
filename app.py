@@ -74,7 +74,7 @@ async def lifespan(application):
     finally:
         application.state.store_demo.directory.cleanup()
 
-app=FastAPI(title='DAD · Thực nghiệm hệ thống gợi ý',version='2.0',lifespan=lifespan,docs_url='/api/docs',redoc_url=None)
+app=FastAPI(title='DAD · Thực nghiệm hệ thống gợi ý',version='3.0',lifespan=lifespan,docs_url='/api/docs',redoc_url=None)
 app.add_middleware(GZipMiddleware,minimum_size=1000)
 app.include_router(retail_router)
 app.mount('/static',StaticFiles(directory=ROOT/'web/static'),name='static')
