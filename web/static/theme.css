@@ -136,11 +136,11 @@ input::placeholder {
   background: white;
 }
 
-[data-theme="dark"] :is(.research-bar-track, .research-distribution, .bar-track, .store-funnel-track) {
+[data-theme="dark"] :is(.research-bar-track, .research-distribution, .bar-track) {
   background: #3a4d42;
 }
 
-[data-theme="dark"] :is(.store-funnel-track span, .bar-fill, .research-bar-track span) {
+[data-theme="dark"] :is(.bar-fill, .research-bar-track span) {
   background: #78ad9b;
 }
 

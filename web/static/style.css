@@ -3324,21 +3324,6 @@ input::placeholder {
   font-size: 1.2em;
 }
 
-.store-funnel-track {
-  display: block;
-  height: 5px;
-  border-radius: 5px;
-  margin-top: 6px;
-  overflow: hidden;
-  background: #d6e5ef;
-}
-
-.store-funnel-track span {
-  display: block;
-  height: 100%;
-  background: #216187;
-}
-
 @media (max-width: 950px) {
   .store-cart-dock:not([hidden]) {
     position: fixed;

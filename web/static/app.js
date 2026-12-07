@@ -98,7 +98,7 @@ function pageGuide(view) {
       ["Tìm thuật toán ở đâu?", "Mở Cấu trúc từng hướng nghiên cứu để xem đầu vào, cách xử lý, đầu ra và thông số của H1, H2 hoặc H3."],
     ],
     store: [
-      ["Thử gợi ý cho một hồ sơ", "Mở Tùy chỉnh gợi ý, chọn hồ sơ KH-…, để trống sản phẩm quan tâm và tắt phân nhóm A/B trong mục Vận hành. Sau đó chọn Xem gợi ý."],
+      ["Thử gợi ý cho một hồ sơ", "Mở Tùy chỉnh gợi ý, chọn hồ sơ KH-…, để trống sản phẩm quan tâm và tắt phân nhóm A/B trong Cài đặt nâng cao. Sau đó chọn Xem gợi ý."],
       ["Thử đặt một sản phẩm", "Bấm vào ảnh để xem chi tiết và số lượng còn trong kho. Thêm sản phẩm, chọn Tạo đơn thử rồi mở phần đối chiếu tồn kho."],
     ],
   };
@@ -1068,7 +1068,7 @@ const storeRoutes = {
   "popularity-control-v1": "Độ phổ biến · nhóm đối chứng",
   "popularity-fallback-v1": "Độ phổ biến · khách mới",
   "content-onboarding-v1": "Gợi ý theo sản phẩm quan tâm",
-  "validated-ranking-v1": "Xếp hạng từ điểm đã lưu",
+  "validated-ranking-v1": "Gợi ý bằng H3 theo hồ sơ",
 };
 const shopMoney = (value) => new Intl.NumberFormat("vi-VN", {
   style: "currency", currency: "VND",
@@ -1082,8 +1082,8 @@ const storePost = (path, data) => api(`/api/store/${path}`, {
 async function storefront() {
   $("#main").innerHTML = `
     <div class="store-heading">
-      ${heading("Cửa hàng thử", "Sản phẩm từ Amazon All Beauty. Giá và tồn kho dùng để thử đặt hàng.")}
-      <button type="button" class="btn btn-outline" id="store-ops-link">Xem vận hành</button>
+      ${heading("Cửa hàng thử", "Sản phẩm từ Amazon All Beauty. Chọn sản phẩm gợi ý, thêm vào giỏ rồi đặt thử để xem tồn kho thay đổi.")}
+      <button type="button" class="btn btn-outline" id="store-ops-link">Xem đơn và tồn kho</button>
     </div>
     <div id="store-workspace" tabindex="-1"></div>`;
   $("#store-ops-link").onclick = () => ($("#store-ops-title") || $("#store-workspace")).focus();
@@ -1130,7 +1130,7 @@ async function storefront() {
           <h2 id="store-cart-title" tabindex="-1">Giỏ hàng thử</h2>
           <div id="store-cart"></div>
           <p id="store-order"></p>
-          <button type="button" class="btn btn-outline" id="store-order-link" hidden>Đối chiếu đơn và tồn kho</button>
+          <button type="button" class="btn btn-outline" id="store-order-link" hidden>Xem đơn và tồn kho</button>
         </section>
       </div>
       <details class="store-help disclosure">
@@ -1138,25 +1138,28 @@ async function storefront() {
         ${pageGuide("store")}
       </details>
       <section class="panel store-section" aria-labelledby="store-ops-title">
-        <h2 id="store-ops-title" tabindex="-1">Vận hành và đối chiếu</h2>
-        <p>Tồn kho và nhật ký chỉ thuộc phiên trình duyệt này. Dữ liệu thử hết hạn sau 4 giờ hoặc khi máy chủ khởi động lại.</p>
-        <div class="store-tools">
-          <a class="btn btn-outline" href="/api/store/inventory.csv">Tải tồn kho CSV</a>
-          <a class="btn btn-outline" href="/api/store/events.csv">Tải nhật ký sự kiện</a>
-          <button class="btn btn-outline" id="store-refresh" type="button">Làm mới số liệu</button>
-        </div>
-        <form id="store-experiment" class="store-action-row">
-          <label><input type="checkbox" id="store-ab" ${config.experiment_enabled ? "checked" : ""}> Bật phân nhóm A/B mô phỏng cho lượt gợi ý tiếp theo</label>
-          <button class="btn btn-outline btn-small" type="submit">Lưu</button>
-        </form>
-        <details class="disclosure"><summary>Nhập snapshot tồn kho thử</summary>
-          <p>Dùng các cột item_id, stock, price, active. Mã bị bỏ khỏi tệp sẽ ngừng bán trong phiên này.</p>
-          <form id="store-inventory" class="store-action-row">
-            <div><label for="store-csv">Tệp tồn kho CSV</label><input id="store-csv" type="file" accept=".csv,text/csv" required></div>
-            <button class="btn btn-outline btn-small" type="submit">Cập nhật tồn kho</button>
-          </form>
-        </details>
+        <h2 id="store-ops-title" tabindex="-1">Đơn thử và tồn kho</h2>
+        <p>Đơn hàng, giá và tồn kho là dữ liệu mô phỏng trong phiên này.</p>
         <div id="store-operations">${loading()}</div>
+        <details class="disclosure">
+          <summary>Cài đặt nâng cao</summary>
+          <div class="store-tools">
+            <a class="btn btn-outline" href="/api/store/inventory.csv">Tải tồn kho CSV</a>
+            <a class="btn btn-outline" href="/api/store/events.csv">Tải nhật ký sự kiện</a>
+            <button class="btn btn-outline" id="store-refresh" type="button">Làm mới số liệu</button>
+          </div>
+          <form id="store-experiment" class="store-action-row">
+            <label><input type="checkbox" id="store-ab" ${config.experiment_enabled ? "checked" : ""}> Bật phân nhóm A/B mô phỏng cho lượt gợi ý tiếp theo</label>
+            <button class="btn btn-outline btn-small" type="submit">Lưu</button>
+          </form>
+          <details class="disclosure"><summary>Nhập tồn kho từ CSV</summary>
+            <p>Dùng các cột item_id, stock, price, active. Mã bị bỏ khỏi tệp sẽ ngừng bán trong phiên này.</p>
+            <form id="store-inventory" class="store-action-row">
+              <div><label for="store-csv">Tệp tồn kho CSV</label><input id="store-csv" type="file" accept=".csv,text/csv" required></div>
+              <button class="btn btn-outline btn-small" type="submit">Cập nhật tồn kho</button>
+            </form>
+          </details>
+        </details>
       </section>
       <p class="notice notice-error" id="store-error" role="alert" hidden></p>
       <p class="screen-reader" id="store-announcement" role="status"></p>
@@ -1223,24 +1226,29 @@ async function storefront() {
       const generation = ++operationsGeneration;
       const data = await api("/api/store/operations");
       if (generation !== operationsGeneration || !root.isConnected) return;
-      const steps = [
-        ["Hiển thị SKU", "impressions"], ["Nhấp", "clicks"],
-        ["Thêm giỏ", "add_to_cart"], ["SKU có đơn", "purchase_items"],
-      ];
-      const counts = steps.map(([label, key]) => [label, data.funnel.reduce((sum, row) => sum + row[key], 0)]);
-      const scale = Math.max(1, ...counts.map(([, count]) => count));
-      find("#store-operations").innerHTML = `
-        <h3>Đối chiếu đơn hàng</h3>
-        <p>${num(data.sellable)} mã còn hàng và đang bán · ${data.inventory_source === "operator_csv" ? "Tồn kho từ CSV" : "Tồn kho mẫu"}</p>
+      const operations = find("#store-operations");
+      const showStats = $("#store-stats-detail", operations)?.open;
+      const requests = data.funnel.reduce((sum, row) => sum + row.requests, 0);
+      const added = data.funnel.reduce((sum, row) => sum + row.add_to_cart, 0);
+      operations.innerHTML = `
+        <p>${num(data.sellable)} mã sản phẩm đang bán và còn hàng · ${data.inventory_source === "operator_csv" ? "Tồn kho từ CSV" : "Tồn kho mẫu"}</p>
         ${data.orders.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Đơn thử và tồn kho"><table class="metrics-table">
-          <thead><tr><th>Đơn</th><th>Sản phẩm</th><th>Số lượng</th><th>Còn trong kho</th><th>Tổng đơn</th></tr></thead>
-          <tbody>${data.lines.map((line) => `<tr><td>${h(line.order_id)}</td><td class="wrap-cell">${h(line.title)}</td><td>${num(line.quantity)}</td><td>${num(line.stock)}</td><td>${shopMoney(data.orders.find((order) => order.id === line.order_id).total)}</td></tr>`).join("")}</tbody></table></div>` : "<p>Chưa có đơn thử.</p>"}
-        <h3>Phễu hành vi mô phỏng</h3>
-        <dl class="store-funnel">${counts.map(([label, count]) => `<div><dt>${label}</dt><dd>${num(count)}<span class="store-funnel-track" aria-hidden="true"><span style="width:${count / scale * 100}%"></span></span></dd></div>`).join("")}</dl>
-        ${data.funnel.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Phễu thử nghiệm"><table class="metrics-table">
-          <thead><tr><th>Nhóm</th><th>Lượt gợi ý</th><th>Hiển thị SKU</th><th>Nhấp</th><th>Thêm giỏ</th><th>SKU có đơn</th><th>CTR</th></tr></thead>
-          <tbody>${data.funnel.map((row) => `<tr><td>${h(({ personalized: "Cá nhân hóa", control: "Đối chứng A", treatment: "Gợi ý B" })[row.variant])}</td><td>${num(row.requests)}</td><td>${num(row.impressions)}</td><td>${num(row.clicks)}</td><td>${num(row.add_to_cart)}</td><td>${num(row.purchase_items)}</td><td>${pct(row.CTR)}</td></tr>`).join("")}</tbody></table></div>` : "<p>Chưa có lượt gợi ý.</p>"}
-        <p class="table-caption">Các lượt thử trong phiên dùng để kiểm tra ghi nhận sự kiện. Nhóm A/B giữ nguyên cho cùng một phiên.</p>`;
+          <thead><tr><th>Mã đơn thử</th><th>Sản phẩm</th><th>Số lượng đã đặt</th><th>Tồn kho hiện tại</th><th>Tổng đơn</th></tr></thead>
+          <tbody>${data.lines.map((line) => `<tr><td>${h(line.order_id)}</td><td class="wrap-cell">${h(line.title)}</td><td>${num(line.quantity)}</td><td>${num(line.stock)}</td><td>${shopMoney(data.orders.find((order) => order.id === line.order_id).total)}</td></tr>`).join("")}</tbody></table></div>
+          ${data.orders.length === 30 ? '<p class="table-caption">Hiển thị tối đa 30 đơn gần nhất.</p>' : ""}` : "<p>Chưa có đơn thử. Thêm sản phẩm vào giỏ và bấm Tạo đơn thử để xem kết quả ở đây.</p>"}
+        <h3>Kết quả phiên thử</h3>
+        <dl class="store-funnel">
+          <div><dt>Lượt nhận gợi ý</dt><dd>${num(requests)}</dd></div>
+          <div><dt>Lượt thêm vào giỏ</dt><dd>${num(added)}</dd></div>
+          <div><dt>Đơn thử gần đây</dt><dd>${num(data.orders.length)}</dd></div>
+        </dl>
+        <details class="disclosure" id="store-stats-detail"${showStats ? " open" : ""}>
+          <summary>Thống kê chi tiết</summary>
+          ${data.funnel.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Thống kê gợi ý và đặt thử"><table class="metrics-table">
+            <thead><tr><th>Nhóm</th><th>Lượt nhận gợi ý</th><th>Lượt hiển thị sản phẩm</th><th>Lượt nhấp</th><th>Lượt thêm vào giỏ</th><th>Lượt ghi nhận sản phẩm có đơn</th><th>Tỷ lệ nhấp</th></tr></thead>
+            <tbody>${data.funnel.map((row) => `<tr><td>${h(({ personalized: "Cá nhân hóa", control: "Đối chứng A", treatment: "Gợi ý B" })[row.variant])}</td><td>${num(row.requests)}</td><td>${num(row.impressions)}</td><td>${num(row.clicks)}</td><td>${num(row.add_to_cart)}</td><td>${num(row.purchase_items)}</td><td>${pct(row.CTR)}</td></tr>`).join("")}</tbody></table></div>` : "<p>Chưa có lượt gợi ý.</p>"}
+          <p class="table-caption">Tỷ lệ nhấp bằng lượt nhấp chia cho lượt hiển thị sản phẩm. Nhóm A/B giữ nguyên trong một phiên.</p>
+        </details>`;
     }
 
     const refreshAfterChange = () => loadOperations().catch((error) => {
@@ -1377,11 +1385,11 @@ async function storefront() {
         shop.checkoutKey = null;
         current = null;
         cartView();
-        find("#store-order").textContent = `Đã tạo đơn thử ${order.id}. Tồn kho đã cập nhật.`;
+        find("#store-order").textContent = `Đã tạo đơn thử ${order.id}. Số lượng đã đặt được trừ khỏi kho.`;
         find("#store-announcement").textContent = find("#store-order").textContent;
         find("#store-order-link").hidden = false;
         find("#store-order-link").focus();
-        find("#store-recommendations").textContent = "Chọn Xem gợi ý để đọc tồn kho mới.";
+        find("#store-recommendations").textContent = "Chọn một danh mục để xem gợi ý với tồn kho mới.";
         refreshAfterChange();
       });
     };
