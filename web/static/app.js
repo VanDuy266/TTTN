@@ -37,6 +37,7 @@ const state = {
   selected: [],
   case: null,
   metrics: new Map(),
+  directionComparisons: new Map(),
   generation: 0,
   profileGeneration: 0,
   profilesLoading: false,
@@ -79,7 +80,7 @@ function pageGuide(view) {
       ["Xem theo thứ tự nào?", "Chạy thử một hồ sơ trong Thử nghiệm mô hình, xem kết quả toàn tập ở Đánh giá mô hình, rồi tạo đơn thử ở Cửa hàng thử."],
     ],
     experiment: [
-      ["Chọn một hồ sơ để thử", "Chọn H1, H2, H3 hoặc tất cả, rồi bấm Chạy so sánh để xem sản phẩm thực tế được xếp hạng bao nhiêu."],
+      ["Thử một hướng", "Chọn H1, H2, H3 hoặc tất cả để xem kết quả trên tập kiểm tra. Bấm nút xem ví dụ để mở sản phẩm thực tế và thứ hạng."],
       [`${num(users)} hồ sơ và 100 ứng viên là gì?`, `${num(users)} là số hồ sơ kiểm tra. Mỗi hồ sơ được xếp hạng trên 100 sản phẩm lấy mẫu hoặc toàn bộ ${num(catalog)} sản phẩm, tùy lựa chọn của bạn.`],
       ["Xem kết quả toàn tập", "Bảng ở cuối trang đếm số hồ sơ mà từng hướng đưa sản phẩm thực tế vào Top 10. Bấm mã hồ sơ trong bảng để mở gợi ý chi tiết."],
     ],
@@ -222,12 +223,73 @@ function overview() {
       }
     });
 }
+function getDirectionComparison(protocol) {
+  if (!state.directionComparisons.has(protocol)) {
+    const request = api(`/api/direction-comparison?protocol=${protocol}`);
+    state.directionComparisons.set(protocol, request);
+    request.catch(() => state.directionComparisons.delete(protocol));
+  }
+  return state.directionComparisons.get(protocol);
+}
+
+async function renderDirectionPreview() {
+  const container = $("#direction-preview");
+  const { modelGroup, protocol } = state;
+  const request = Symbol();
+  container.previewRequest = request;
+  if (modelGroup === "custom") {
+    container.textContent = "Đang dùng bộ mô hình tùy chọn. Chọn một hướng ở trên để xem kết quả toàn tập.";
+    return;
+  }
+  container.innerHTML = loading("Đang tải kết quả đánh giá…");
+  try {
+    const data = await getDirectionComparison(protocol);
+    if (!container.isConnected || container.previewRequest !== request) return;
+    const directions = modelGroup === "all"
+      ? data.directions
+      : data.directions.filter(({ id }) => id === modelGroup);
+    const findsTarget = (profile) => directions.some(({ id }) => profile.ranks[id] <= data.top_k);
+    const hit = data.profiles.find(findsTarget);
+    const miss = data.profiles.find((profile) => !findsTarget(profile));
+    const models = directions.map(({ model }) => model);
+    const title = directions.map(({ id }) => id.toUpperCase()).join(", ");
+    container.innerHTML = `
+      <h2>Kết quả Top ${num(data.top_k)} trên ${num(data.users)} trường hợp</h2>
+      <p>Tìm trúng khi sản phẩm thực tế nằm trong ${num(data.top_k)} gợi ý đầu. Mỗi trường hợp xếp hạng ${num(data.candidate_count)} sản phẩm.</p>
+      <ul class="direction-preview-results">
+        ${directions.map(({ id, name, hits }) => `<li>
+          <strong>${h(name.startsWith(id.toUpperCase()) ? name : `${id.toUpperCase()} · ${name}`)}</strong>
+          <span><b>${num(hits)}/${num(data.users)}</b> tìm trúng</span>
+          <span><b>${num(data.users - hits)}/${num(data.users)}</b> chưa tìm trúng</span>
+        </li>`).join("")}
+      </ul>
+      <div class="hero-actions">
+        ${hit ? '<button type="button" class="btn" data-example="hit">Xem ví dụ tìm trúng</button>' : '<span>Chưa có ví dụ tìm trúng trong phạm vi này.</span>'}
+        ${miss ? '<button type="button" class="btn btn-outline" data-example="miss">Xem ví dụ chưa tìm trúng</button>' : ""}
+      </div>`;
+    $$("[data-example]", container).forEach((button) => {
+      button.onclick = () => {
+        const found = button.dataset.example === "hit";
+        runCase(null, {
+          profileId: (found ? hit : miss).id,
+          models,
+          title: `${title} · Ví dụ ${found ? "tìm trúng" : "chưa tìm trúng"}`,
+        });
+      };
+    });
+  } catch (err) {
+    if (!container.isConnected || container.previewRequest !== request) return;
+    container.innerHTML = errorBlock(err, "retry-direction-preview");
+    $("button", container).onclick = renderDirectionPreview;
+  }
+}
+
 async function compareDirections(container, protocol) {
   container.innerHTML = loading("Đang đối chiếu toàn bộ hồ sơ…");
   const request = Symbol();
   container.comparisonRequest = request;
   try {
-    const data = await api(`/api/direction-comparison?protocol=${protocol}`);
+    const data = await getDirectionComparison(protocol);
     if (!container.isConnected || container.comparisonRequest !== request) return;
     const best = Math.max(...data.directions.map((direction) => direction.hits));
     const leaders = data.directions.filter((direction) => direction.hits === best);
@@ -331,15 +393,14 @@ async function compareDirections(container, protocol) {
 function experiment() {
   if (
     state.case &&
-    (state.case.protocol !== state.protocol ||
-      state.case.profile_id !== state.profile)
+    (state.case.protocol !== state.protocol || (!state.case.exampleTitle && state.case.profile_id !== state.profile))
   )
     state.case = null;
   const b = state.bootstrap;
   $("#main").innerHTML =
     heading(
       "Thử nghiệm mô hình",
-      "Chọn mô hình và hồ sơ để xem sản phẩm thực tế đứng ở vị trí nào trong danh sách gợi ý.",
+      "Chọn một hướng để xem số trường hợp tìm trúng, chưa trúng và thử một ví dụ từ dữ liệu kiểm tra.",
     ) +
     `<form id="experiment-form" class="panel experiment-controls">
       <fieldset>
@@ -353,34 +414,40 @@ function experiment() {
           ].map(([id, title, label]) => `<button type="button" data-group="${id}" aria-pressed="${state.modelGroup === id}"><strong>${title}</strong><span>${label}</span></button>`).join("")}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>Chọn hồ sơ và phạm vi đánh giá</legend>
-        <div class="control-grid">
-          <div><label for="profile-search">Tìm mã hồ sơ</label><input id="profile-search" placeholder="Ví dụ KH-0020" value="${h(state.query)}" autocomplete="off"></div>
-          <div><label for="profile-select">Hồ sơ kiểm tra</label><select id="profile-select" aria-describedby="profile-feedback" required disabled><option value="">Đang tải…</option></select></div>
-          <div><label for="experiment-protocol">Tập ứng viên</label><select id="experiment-protocol" aria-describedby="protocol-note">${protocolOptions(state.protocol)}</select></div>
-        </div>
-        <div class="profile-feedback" id="profile-feedback" role="status">Đang tải danh sách…</div>
-        <p class="protocol-note" id="protocol-note">${h(b.protocols[state.protocol])}</p>
-      </fieldset>
-      <details class="disclosure advanced-controls">
-        <summary>Bộ lọc và tùy chọn mô hình</summary>
-        <div class="presets" role="group" aria-label="Nhóm người dùng">${[
-          ["all", "Tất cả"],
-          ["warm", "Sản phẩm đã học"],
-          ["cold", "Sản phẩm chưa học"],
-          ["long", "Có ít nhất 10 tương tác"],
-          ["empty", "Không có lịch sử trước thời điểm kiểm tra"],
-        ].map(([value, label]) => `<button type="button" class="preset ${state.preset === value ? "active" : ""}" aria-pressed="${state.preset === value}" data-action="preset" data-value="${value}">${label}</button>`).join("")}</div>
-        <fieldset class="model-fieldset">
-          <legend>Mô hình</legend>
-          <div class="model-options">${b.models.map((m) => `<label class="model-option"><input type="checkbox" name="model" value="${m.id}" ${state.selected.includes(m.id) ? "checked" : ""}>${h(m.name)}</label>`).join("")}</div>
-        </fieldset>
-      </details>
-      <div class="experiment-submit">
-        <div id="selected-models" class="selected-models" aria-live="polite"></div>
-        <button type="submit" class="btn" id="run-button" disabled>Chạy so sánh</button>
+      <div class="direction-preview-scope">
+        <label for="experiment-protocol">Phạm vi đánh giá</label>
+        <select id="experiment-protocol">${protocolOptions(state.protocol)}</select>
       </div>
+      <section class="direction-preview" id="direction-preview" aria-label="Kết quả theo hướng" aria-live="polite"></section>
+      <details class="disclosure" id="manual-case">
+        <summary>Tùy chọn nâng cao: chọn hồ sơ và mô hình riêng</summary>
+        <fieldset>
+          <legend>Hồ sơ kiểm tra</legend>
+          <div class="control-grid">
+            <div><label for="profile-search">Tìm mã hồ sơ</label><input id="profile-search" placeholder="Ví dụ KH-0020" value="${h(state.query)}" autocomplete="off"></div>
+            <div><label for="profile-select">Hồ sơ kiểm tra</label><select id="profile-select" aria-describedby="profile-feedback" required disabled><option value="">Đang tải…</option></select></div>
+          </div>
+          <div class="profile-feedback" id="profile-feedback" role="status">Đang tải danh sách…</div>
+        </fieldset>
+        <details class="disclosure advanced-controls">
+          <summary>Bộ lọc và tùy chọn mô hình</summary>
+          <div class="presets" role="group" aria-label="Nhóm người dùng">${[
+            ["all", "Tất cả"],
+            ["warm", "Sản phẩm đã học"],
+            ["cold", "Sản phẩm chưa học"],
+            ["long", "Có ít nhất 10 tương tác"],
+            ["empty", "Không có lịch sử trước thời điểm kiểm tra"],
+          ].map(([value, label]) => `<button type="button" class="preset ${state.preset === value ? "active" : ""}" aria-pressed="${state.preset === value}" data-action="preset" data-value="${value}">${label}</button>`).join("")}</div>
+          <fieldset class="model-fieldset">
+            <legend>Mô hình</legend>
+            <div class="model-options">${b.models.map((m) => `<label class="model-option"><input type="checkbox" name="model" value="${m.id}" ${state.selected.includes(m.id) ? "checked" : ""}>${h(m.name)}</label>`).join("")}</div>
+          </fieldset>
+        </details>
+        <div class="experiment-submit">
+          <div id="selected-models" class="selected-models" aria-live="polite"></div>
+          <button type="submit" class="btn" id="run-button" disabled>Chạy so sánh</button>
+        </div>
+      </details>
     </form>
     <section id="case-output" aria-label="Kết quả dự đoán" aria-live="polite">${emptyCase()}</section>
     <details class="disclosure panel direction-cohort" id="direction-cohort">
@@ -401,6 +468,7 @@ function experiment() {
     });
     refreshSelectedModels();
     invalidateCase();
+    renderDirectionPreview();
   });
   $("#experiment-form").addEventListener("submit", runCase);
   $("#profile-search").addEventListener("input", (e) => {
@@ -414,9 +482,9 @@ function experiment() {
   });
   $("#experiment-protocol").addEventListener("change", (e) => {
     state.protocol = e.target.value;
-    $("#protocol-note").textContent = b.protocols[state.protocol];
     $("#direction-protocol").value = state.protocol;
     invalidateCase();
+    renderDirectionPreview();
     if ($("#direction-cohort").open) compareDirections($("#direction-cohort-results"), state.protocol);
   });
   $("#direction-protocol").onchange = (event) => {
@@ -432,10 +500,14 @@ function experiment() {
       state.modelGroup = "custom";
       refreshSelectedModels();
       invalidateCase();
+      renderDirectionPreview();
     }),
   );
   refreshSelectedModels();
-  loadProfiles();
+  renderDirectionPreview();
+  $("#manual-case").addEventListener("toggle", (event) => {
+    if (event.currentTarget.open && !state.profilesLoading && !$("#profile-select").value) loadProfiles();
+  });
   if (state.case) renderCase(state.case);
 }
 function refreshSelectedModels() {
@@ -499,7 +571,7 @@ async function loadProfiles() {
         .join("");
     }
     select.disabled = !data.items.length;
-    if (previousProfile !== state.profile) invalidateCase();
+    if (previousProfile !== state.profile && !state.case?.exampleTitle) invalidateCase();
     $("#profile-feedback").textContent =
       `Hiển thị ${num(data.items.length)} / ${num(data.total)} hồ sơ phù hợp.`;
   } catch (err) {
@@ -517,10 +589,11 @@ async function loadProfiles() {
     }
   }
 }
-async function runCase(event) {
-  event.preventDefault();
-  if ($("#run-button").disabled) return;
+async function runCase(event, example) {
+  event?.preventDefault();
+  if (!example && $("#run-button").disabled) return;
 
+  state.caseRequest?.abort();
   const request = new AbortController();
   state.caseRequest = request;
   updateRunButton();
@@ -530,19 +603,22 @@ async function runCase(event) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        profile_id: state.profile,
+        profile_id: example?.profileId ?? state.profile,
         protocol: state.protocol,
-        models: state.selected,
+        models: example?.models ?? state.selected,
       }),
       signal: request.signal,
     });
     if (state.caseRequest !== request) return;
-    state.case = data;
-    renderCase(data);
+    state.case = example ? { ...data, exampleTitle: example.title } : data;
+    renderCase(state.case);
     $("#case-heading").focus();
   } catch (err) {
-    if (state.caseRequest === request)
-      $("#case-output").innerHTML = errorBlock(err, "retry-case");
+    if (state.caseRequest === request) {
+      const output = $("#case-output");
+      output.innerHTML = errorBlock(err, example ? "retry-example" : "retry-case");
+      if (example) $("button", output).onclick = () => runCase(null, example);
+    }
   } finally {
     if (state.caseRequest === request) {
       state.caseRequest = null;
@@ -643,9 +719,9 @@ document.addEventListener("error", (event) => {
 }, true);
 
 function renderCase(data) {
-  const groupLabel = state.study.groups.find((group) => group.id === state.modelGroup)?.label || "Nhóm tùy chọn";
+  const groupLabel = data.exampleTitle ?? (state.study.groups.find((group) => group.id === state.modelGroup)?.label || "Nhóm tùy chọn");
   const itemRow = (item) => `<li class="ranking-item ${item.is_target ? "target" : ""}"><span class="ranking-pos">${num(item.rank)}</span>${productPhoto(item)}<div><span class="ranking-title" title="${h(item.title)}">${h(item.title)}</span><small>${h(item.item_id)}${item.is_target ? " · SẢN PHẨM THỰC TẾ" : ""}</small></div></li>`;
-  $("#case-output").innerHTML = `<div class="section-heading"><div><h2 id="case-heading" tabindex="-1">Kết quả · ${h(data.profile_id)}</h2><p>${h(groupLabel)} · ${num(data.results.length)} phương pháp · <span data-count="${data.candidate_count}">${num(data.candidate_count)}</span> ứng viên</p></div><button class="btn btn-outline btn-small" data-action="case-csv">Tải kết quả CSV</button></div>
+  $("#case-output").innerHTML = `<div class="section-heading"><div><h2 id="case-heading" tabindex="-1">${data.exampleTitle ? "Kết quả ví dụ" : `Kết quả · ${h(data.profile_id)}`}</h2><p>${h(groupLabel)} · ${num(data.results.length)} phương pháp · <span data-count="${data.candidate_count}">${num(data.candidate_count)}</span> ứng viên</p></div><button class="btn btn-outline btn-small" data-action="case-csv">Tải kết quả CSV</button></div>
     <div class="panel compact-target"><div class="target-product">${productPhoto(data.target)}<div><span class="target-label">Sản phẩm thực tế</span><h3>${h(data.target.title)}</h3><code>${h(data.target.item_id)}</code></div></div><span class="tag">${data.target.warm ? "Đã có trong tập huấn luyện" : "Chưa có trong tập huấn luyện"}</span></div>
     ${data.fallback ? '<div class="notice notice-warning">Không có tương tác trước thời điểm kiểm tra. Các mô hình dùng chung dự phòng theo độ phổ biến.</div>' : ""}
     ${comparisonSummary(data)}
@@ -1345,6 +1421,7 @@ async function storefront() {
 function render() {
   state.generation++;
   state.profileGeneration++;
+  state.profilesLoading = false;
   clearTimeout(searchTimer);
   state.caseRequest?.abort();
   state.caseRequest = null;
