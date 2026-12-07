@@ -4045,7 +4045,71 @@ input::placeholder {
   grid-template-columns: 1.5em 42px minmax(0, 1fr);
 }
 
-/* Keep the LED visible after the light sweep has finished. */
+/* Keep illuminated edges visible after the entrance animations. */
+:root {
+  --led-teal: #158c7d;
+  --led-gold: #bd7426;
+  --led-glow: #11b79845;
+  --led-warm-glow: #eaa24c55;
+}
+
+:root[data-theme="dark"] {
+  --led-teal: #54ddc0;
+  --led-gold: #ffbc6d;
+  --led-glow: #41f0c954;
+  --led-warm-glow: #ffc26755;
+}
+
+:is(.landing-header, .topbar) {
+  border-image: linear-gradient(90deg, var(--led-teal), var(--led-gold), transparent) 1;
+  box-shadow: 0 4px 18px var(--led-glow);
+}
+
+.sidebar nav > a[aria-current="page"],
+#main[data-view="experiment"] .direction-tabs button[aria-pressed="true"],
+.store-categories button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--led-teal), 0 0 16px var(--led-glow);
+}
+
+:is(.experiment-submit .btn:not(:disabled), .landing-actions .btn:not(.btn-outline), #store-checkout:not(:disabled)) {
+  box-shadow: 0 0 17px var(--led-glow), inset 0 1px #ffffff60;
+}
+
+:is(.experiment-submit .btn:not(:disabled), .landing-actions .btn:not(.btn-outline), #store-checkout:not(:disabled)):is(:hover, :focus-visible) {
+  box-shadow: 0 0 24px var(--led-glow), 0 0 0 2px var(--led-teal);
+}
+
+#case-output :is(.compact-target, .case-summary[aria-labelledby]) {
+  box-shadow: inset 3px 0 var(--led-teal), 0 0 22px var(--led-glow);
+  animation: dad-led-arrive .62s cubic-bezier(.2,.75,.2,1) both;
+}
+
+#case-output .case-summary[aria-labelledby] {
+  animation-delay: 120ms;
+}
+
+.store-products article {
+  box-shadow: 0 0 12px var(--led-glow);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.store-products article:nth-child(-n+6) {
+  animation: dad-led-arrive .58s cubic-bezier(.2,.75,.2,1) both;
+}
+
+.store-products article:nth-child(3n+2) { animation-delay: 80ms; }
+.store-products article:nth-child(3n) { animation-delay: 160ms; }
+
+.store-products article:is(:hover, :focus-within) {
+  box-shadow: 0 0 0 1px var(--led-teal), 0 0 22px var(--led-glow);
+}
+
+@keyframes dad-led-arrive {
+  from { translate: 0 9px; }
+  to { translate: 0 0; }
+}
+
+
 :is(.landing-hero, .experiment-controls, .store-categories) {
   position: relative;
 }
@@ -4061,8 +4125,8 @@ input::placeholder {
 }
 
 :is(.landing-hero, .experiment-controls, .store-categories)::before {
-  background: linear-gradient(90deg, #008475, #37d9ba 54%, #d9892e);
-  box-shadow: 0 2px 10px #00b89980;
+  background: linear-gradient(90deg, var(--led-teal), #37d9ba 54%, var(--led-gold));
+  box-shadow: 0 2px 15px var(--led-glow);
 }
 
 :is(.landing-hero, .experiment-controls, .store-categories)::after {

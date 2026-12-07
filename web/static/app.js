@@ -643,8 +643,9 @@ document.addEventListener("error", (event) => {
 }, true);
 
 function renderCase(data) {
+  const groupLabel = state.study.groups.find((group) => group.id === state.modelGroup)?.label || "Nhóm tùy chọn";
   const itemRow = (item) => `<li class="ranking-item ${item.is_target ? "target" : ""}"><span class="ranking-pos">${num(item.rank)}</span>${productPhoto(item)}<div><span class="ranking-title" title="${h(item.title)}">${h(item.title)}</span><small>${h(item.item_id)}${item.is_target ? " · SẢN PHẨM THỰC TẾ" : ""}</small></div></li>`;
-  $("#case-output").innerHTML = `<div class="section-heading"><div><h2 id="case-heading" tabindex="-1">Kết quả · ${h(data.profile_id)}</h2><p><span data-count="${data.candidate_count}">${num(data.candidate_count)}</span> sản phẩm, ${num(data.results.length)} mô hình</p></div><button class="btn btn-outline btn-small" data-action="case-csv">Tải kết quả CSV</button></div>
+  $("#case-output").innerHTML = `<div class="section-heading"><div><h2 id="case-heading" tabindex="-1">Kết quả · ${h(data.profile_id)}</h2><p>${h(groupLabel)} · ${num(data.results.length)} phương pháp · <span data-count="${data.candidate_count}">${num(data.candidate_count)}</span> ứng viên</p></div><button class="btn btn-outline btn-small" data-action="case-csv">Tải kết quả CSV</button></div>
     <div class="panel compact-target"><div class="target-product">${productPhoto(data.target)}<div><span class="target-label">Sản phẩm thực tế</span><h3>${h(data.target.title)}</h3><code>${h(data.target.item_id)}</code></div></div><span class="tag">${data.target.warm ? "Đã có trong tập huấn luyện" : "Chưa có trong tập huấn luyện"}</span></div>
     ${data.fallback ? '<div class="notice notice-warning">Không có tương tác trước thời điểm kiểm tra. Các mô hình dùng chung dự phòng theo độ phổ biến.</div>' : ""}
     ${comparisonSummary(data)}

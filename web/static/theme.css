@@ -74,7 +74,12 @@ input::placeholder {
   border-color: var(--border);
 }
 
-[data-theme="dark"] :is(.landing-hero, .page-guide, .empty, .notice,
+[data-theme="dark"] .landing-hero {
+  background-color: var(--soft-surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] :is(.page-guide, .empty, .notice,
   .direction-tabs button, .metrics-table th, .method-grid > div, .weight-formula,
   .tag, .study-counts, .benchmark-result, .store-funnel > div, .store-quantity button,
   .selected-models span, .section-tag, .research-direction-id, .hit-badge,
