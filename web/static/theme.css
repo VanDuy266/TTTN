@@ -34,6 +34,22 @@
   }
 }
 
+/* Secondary labels use the theme foreground instead of faded fixed colors. */
+:is(.metrics-table th, .metric-sub, .table-caption, .profile-feedback,
+  .target-label, .compact-target code, .ranking-pos, .ranking-item small,
+  .compact-definition summary > span, .footer, .footer a) {
+  color: var(--muted);
+}
+
+:is(.tag, .best-label, .hit-badge, .priority-number) {
+  color: #584934;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #152019;
@@ -158,5 +174,11 @@
 }
 
 [data-theme="dark"] :is(.research-review summary, .notice strong, .ranking-more summary, .research-reference) {
+  color: var(--accent);
+}
+
+[data-theme="dark"] :is(.ranking-link:hover, .ranking-link:focus-visible, .store-quantity button:hover) {
+  background: var(--active-surface);
+  border-color: var(--accent);
   color: var(--accent);
 }
