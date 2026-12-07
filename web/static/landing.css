@@ -6,7 +6,7 @@
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .landing-width {
@@ -30,7 +30,7 @@
 .landing-actions {
   display: flex;
   align-items: center;
-  gap: 12px 24px;
+  gap: 12px 20px;
   flex-wrap: wrap;
 }
 
@@ -88,7 +88,7 @@
 
 .landing-hero .btn,
 .landing-nav .btn {
-  min-height: 42px;
+  min-height: 44px;
 }
 
 .landing-visual {
@@ -132,8 +132,9 @@
 }
 
 .landing-products span {
+  overflow-wrap: anywhere;
   padding: 8px 10px 12px;
-  font-size: .84rem;
+  font-size: .93rem;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -141,7 +142,7 @@
 .landing-visual figcaption {
   margin-top: 8px;
   color: var(--muted);
-  font-size: .78rem;
+  font-size: .875rem;
 }
 
 .landing-stats {
@@ -167,7 +168,7 @@
 
 .landing-stats dt {
   color: var(--muted);
-  font-size: .84rem;
+  font-size: .93rem;
 }
 
 .landing-stats dd {
@@ -195,7 +196,7 @@
 .landing-section p,
 .landing-section li {
   color: var(--muted);
-  font-size: .925rem;
+  font-size: 1rem;
 }
 
 .landing-models,
@@ -248,7 +249,7 @@
 .landing-card a,
 .landing-evidence a {
   color: var(--accent);
-  font-size: .9rem;
+  font-size: 1rem;
   font-weight: 650;
 }
 
@@ -292,7 +293,7 @@
     flex-basis: 100%;
     order: 1;
     gap: 8px 16px;
-    font-size: .86rem;
+    font-size: .94rem;
   }
   .landing-models {
     grid-template-columns: 1fr;
@@ -302,7 +303,7 @@
   }
   .landing-products span {
     padding-inline: 6px;
-    font-size: .75rem;
+    font-size: .84rem;
   }
 }
 
@@ -353,7 +354,7 @@
   padding: 8px 12px;
   border-left: 3px solid var(--accent);
   color: var(--accent);
-  font-size: .875rem;
+  font-size: .95rem;
 }
 
 .landing-demo p {

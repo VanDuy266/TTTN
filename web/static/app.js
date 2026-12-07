@@ -343,7 +343,7 @@ function experiment() {
     ) +
     `<form id="experiment-form" class="panel experiment-controls">
       <fieldset>
-        <legend>Hướng nghiên cứu</legend>
+        <legend>Chọn hướng nghiên cứu</legend>
         <div class="direction-tabs" role="group" aria-label="Hướng nghiên cứu">
           ${[
             ["h1", "H1", "Tuần tự và thời gian"],
@@ -354,7 +354,7 @@ function experiment() {
         </div>
       </fieldset>
       <fieldset>
-        <legend>Hồ sơ và phạm vi đánh giá</legend>
+        <legend>Chọn hồ sơ và phạm vi đánh giá</legend>
         <div class="control-grid">
           <div><label for="profile-search">Tìm mã hồ sơ</label><input id="profile-search" placeholder="Ví dụ KH-0020" value="${h(state.query)}" autocomplete="off"></div>
           <div><label for="profile-select">Hồ sơ kiểm tra</label><select id="profile-select" aria-describedby="profile-feedback" required disabled><option value="">Đang tải…</option></select></div>
@@ -1027,7 +1027,7 @@ async function storefront() {
       </nav>
       <div class="store-layout">
         <section class="panel store-section" aria-labelledby="store-recommend-title">
-          <h2 id="store-recommend-title">Gợi ý sản phẩm</h2>
+          <h2 id="store-recommend-title">Sản phẩm gợi ý</h2>
           <div class="store-filters">
             <details class="disclosure">
               <summary>Tùy chỉnh gợi ý</summary>
@@ -1206,7 +1206,7 @@ async function storefront() {
       current = response;
       find("#store-recommendations").innerHTML = `
         <div class="store-results-head">
-          <h3 tabindex="-1">Sản phẩm gợi ý (${num(current.items.length)})</h3>
+          <h3 tabindex="-1">${num(current.items.length)} sản phẩm</h3>
           <p class="store-route">${h(storeRoutes[current.route])}</p>
         </div>
         ${current.items.length ? `<div class="store-products">${current.items.map((item) => `<article>

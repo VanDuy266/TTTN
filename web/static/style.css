@@ -2463,7 +2463,7 @@ h4,
 }
 
 body {
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .sidebar nav {
@@ -3882,7 +3882,18 @@ input::placeholder {
 .sidebar nav > a {
   padding: 10px 11px;
   color: var(--ink);
-  font-size: .9rem;
+  font-size: .96rem;
+}
+
+.sidebar nav > .sidebar-group {
+  margin: 16px 11px 2px;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.4;
+}
+
+.sidebar nav > .sidebar-group:first-child {
+  margin-top: 0;
 }
 
 .sidebar nav > a:hover,
@@ -4046,4 +4057,80 @@ input::placeholder {
   background: linear-gradient(90deg, transparent, #62ad98, #e8b774, transparent);
   animation: light-on 1.4s ease-out both;
   pointer-events: none;
+}
+
+#main :is(.page-heading p, .section-heading p, .disclosure summary, fieldset legend) {
+  font-size: 1rem;
+}
+
+.btn {
+  font-size: .94rem;
+  min-height: 44px;
+}
+
+.btn-small {
+  font-size: .875rem;
+  min-height: 38px;
+}
+
+#main :is(label, .profile-feedback, .protocol-note, .selected-models, .store-route,
+  .store-product-category, .store-product-meta span, .ranking-title, .table-caption) {
+  font-size: .92rem;
+}
+
+#main :is(input, select, .metrics-table, .store-product-copy h3, .store-product-meta strong) {
+  font-size: 1rem;
+}
+
+#main .metrics-table th,
+#main .ranking-item small {
+  font-size: .875rem;
+}
+
+#main .direction-tabs button {
+  min-height: 76px;
+}
+
+#main .direction-tabs button span {
+  font-size: .9rem;
+}
+
+.experiment-controls .experiment-submit .btn,
+.store-product-copy .btn {
+  font-weight: 700;
+}
+
+.store-products article {
+  min-width: 0;
+}
+
+.store-products h3 {
+  overflow-wrap: anywhere;
+}
+
+.topbar {
+  gap: 8px;
+}
+
+.topbar :is(.intro-return, [data-theme-toggle]) {
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .landing-nav .btn-small,
+  .topbar .btn-small {
+    font-size: .82rem;
+  }
+
+  .store-layout {
+    gap: 12px;
+  }
+
+  #main .store-product-copy h3 {
+    font-size: .94rem;
+  }
+
+  .store-categories button {
+    font-size: .875rem;
+  }
 }
