@@ -130,7 +130,10 @@ def recommendations(payload: Recommendation, request: Request):
                              payload.group, payload.cart_ids)
     elapsed = (time.perf_counter() - started) * 1000
     request_id = store.expose(visitor, variant, route, items.item_id, elapsed)
-    return {"items": items.to_dict("records"), "route": route, "variant": variant, "request_id": request_id}
+    products = items.to_dict("records")
+    for item in products:
+        item["photo_url"] = service.lab.product_photos.get(item["item_id"])
+    return {"items": products, "route": route, "variant": variant, "request_id": request_id}
 
 
 @router.post("/events")

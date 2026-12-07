@@ -7,52 +7,65 @@
       name="description"
       content="Thực nghiệm ba hướng: mô hình tuần tự theo thời gian, đồ thị kết hợp nội dung và mô hình tích hợp H1–H2."
     />
-    <meta name="theme-color" content="#071b31" />
+    <meta name="theme-color" content="#f6f7f5" />
     <title>DAD — Thực nghiệm hệ thống gợi ý</title>
-    <link rel="icon" href="/static/favicon.svg" />
+    <link rel="icon" type="image/png" href="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" />
+    <script>
+      try {
+        if (localStorage.getItem("dad-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/static/style.css?v=__ASSET_VERSION__" />
     <link rel="stylesheet" href="/static/landing.css?v=__ASSET_VERSION__" />
+    <link rel="stylesheet" href="/static/theme.css?v=__ASSET_VERSION__" />
     <script type="module" src="/static/app.js?v=__ASSET_VERSION__"></script>
   </head>
   <body>
     <div class="landing" id="landing">
-      <header class="landing-nav landing-width">
-        <a class="landing-brand" href="#" aria-label="DAD RecLab — Trang giới thiệu"><span>DAD</span> RecLab</a>
-        <nav aria-label="Điều hướng giới thiệu">
-          <a href="#intro-models">Mô hình</a>
-          <a href="#intro-guide">Cách sử dụng</a>
-          <a href="#intro-team">Nhóm</a>
-        </nav>
-        <a class="landing-enter" href="#experiment">Vào thực nghiệm <span aria-hidden="true">→</span></a>
+      <header class="landing-header">
+        <div class="landing-nav landing-width">
+          <a class="landing-brand" href="#" aria-label="DAD, trang giới thiệu">
+            <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="" width="64" height="64" />
+          </a>
+          <nav aria-label="Điều hướng giới thiệu">
+            <a href="#store">Cửa hàng thử</a>
+            <a href="#intro-models">Mô hình</a>
+            <a href="#intro-guide">Hướng dẫn</a>
+            <a href="#intro-team">Nhóm</a>
+          </nav>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline btn-small" data-theme-toggle aria-pressed="false">Nền tối</button>
+            <a class="btn btn-outline landing-enter" href="#experiment">Vào khu thử nghiệm</a>
+          </div>
+        </div>
       </header>
       <main class="landing-width">
         <section class="landing-hero" aria-labelledby="landing-title">
           <div class="landing-copy">
-            <p class="landing-kicker"><span aria-hidden="true"></span> Thực tập tốt nghiệp · Amazon All Beauty</p>
-            <h1 id="landing-title" tabindex="-1">Hệ thống gợi ý <em>sản phẩm làm đẹp</em></h1>
-            <p>Từ lịch sử tương tác, mô hình có đưa đúng sản phẩm người dùng sẽ chọn vào 10 gợi ý đầu tiên? Chạy thử với một hồ sơ và so sánh ba hướng nghiên cứu của nhóm DAD.</p>
+            <h1 id="landing-title" tabindex="-1">Gợi ý sản phẩm làm đẹp</h1>
+            <p>Thử cách cửa hàng gợi ý sản phẩm từ Amazon All Beauty, hoặc chọn một hồ sơ để so sánh kết quả của ba mô hình.</p>
             <div class="landing-actions">
-              <a class="landing-primary" href="#experiment">Bắt đầu thực nghiệm <span aria-hidden="true">→</span></a>
-              <a class="landing-secondary" href="#intro-models">Khám phá mô hình <span aria-hidden="true">↓</span></a>
+              <a class="btn" href="#experiment">Chạy thử mô hình</a>
+              <a class="btn btn-outline" href="#store">Xem cửa hàng thử</a>
             </div>
           </div>
           <figure class="landing-visual">
             <ul class="landing-products">
               <li>
                 <a href="https://www.amazon.com/dp/B00U2VQZC4" target="_blank" rel="noopener">
-                  <img src="/static/products/neutrogena.jpg?v=__ASSET_VERSION__" width="500" height="500" alt="" />
+                  <img src="/static/products/B00U2VQZC4.jpg?v=__ASSET_VERSION__" width="500" height="500" alt="" />
                   <span>Dầu tẩy trang Neutrogena</span>
                 </a>
               </li>
               <li>
                 <a href="https://www.amazon.com/dp/B08N7V9H5Z" target="_blank" rel="noopener">
-                  <img src="/static/products/cerave-sa.jpg?v=__ASSET_VERSION__" width="462" height="500" alt="" fetchpriority="high" />
+                  <img src="/static/products/B08N7V9H5Z.jpg?v=__ASSET_VERSION__" width="462" height="500" alt="" fetchpriority="high" />
                   <span>Kem dưỡng CeraVe SA</span>
                 </a>
               </li>
               <li>
                 <a href="https://www.amazon.com/dp/B00014DMLO" target="_blank" rel="noopener">
-                  <img src="/static/products/burts-bees.jpg?v=__ASSET_VERSION__" width="500" height="500" alt="" />
+                  <img src="/static/products/B00014DMLO.jpg?v=__ASSET_VERSION__" width="500" height="500" alt="" />
                   <span>Kem dưỡng Burt’s Bees</span>
                 </a>
               </li>
@@ -60,31 +73,31 @@
             <figcaption>Ảnh sản phẩm trong danh mục Amazon All Beauty</figcaption>
           </figure>
         </section>
+        <div class="landing-demo">
+          <p id="demo-step">Chọn một hồ sơ kiểm tra để bắt đầu.</p>
+        </div>
         <dl class="landing-stats" aria-label="Quy mô thực nghiệm">
-          <div><dt>Hồ sơ kiểm tra</dt><dd>646</dd></div>
-          <div><dt>Sản phẩm trong danh mục</dt><dd>2.934</dd></div>
+          <div><dt>Hồ sơ kiểm tra</dt><dd data-count="646">646</dd></div>
+          <div><dt>Sản phẩm trong danh mục</dt><dd data-count="2934">2.934</dd></div>
           <div><dt>Gợi ý dùng để đối chiếu</dt><dd>Top 10</dd></div>
         </dl>
         <section class="landing-section" id="intro-models" aria-labelledby="intro-models-title">
           <h2 id="intro-models-title">Ba hướng gợi ý sản phẩm</h2>
           <div class="landing-models">
             <article class="landing-card">
-              <span class="landing-model-id">H1</span>
-              <h3>Tuần tự và thời gian</h3>
+              <h3>H1. Tuần tự và thời gian</h3>
               <p>Đọc chuỗi sản phẩm đã tương tác. M1 học thứ tự bằng GRU4Rec, M2 thêm khoảng cách giữa các lượt và M3 giảm trọng số của các tương tác cũ.</p>
-              <a href="#method/h1">Xem cấu trúc H1 →</a>
+              <a href="#method/h1">Xem cấu trúc H1</a>
             </article>
             <article class="landing-card">
-              <span class="landing-model-id">H2</span>
-              <h3>Đồ thị và nội dung</h3>
+              <h3>H2. Đồ thị và nội dung</h3>
               <p>Dùng LightGCN học từ liên kết giữa người dùng và sản phẩm. Đặc trưng từ tiêu đề sản phẩm được biểu diễn bằng TF-IDF và SVD.</p>
-              <a href="#method/h2">Xem cấu trúc H2 →</a>
+              <a href="#method/h2">Xem cấu trúc H2</a>
             </article>
             <article class="landing-card">
-              <span class="landing-model-id">H3</span>
-              <h3>Tích hợp H1 và H2</h3>
+              <h3>H3. Tích hợp H1 và H2</h3>
               <p>Thử phối hợp điểm từ các hướng bằng trọng số chọn trên tập xác thực. Cấu hình hiện tại cho kết quả trùng với mốc đối chứng nội dung.</p>
-              <a href="#method/h3">Xem cấu trúc H3 →</a>
+              <a href="#method/h3">Xem cấu trúc H3</a>
             </article>
           </div>
         </section>
@@ -97,14 +110,13 @@
               <li>Chạy so sánh, xem thứ hạng của sản phẩm thực tế và mở Top 10 của từng mô hình.</li>
             </ol>
             <p>Ứng dụng xếp hạng từ điểm đã lưu sau huấn luyện.</p>
-            <a class="landing-primary" href="#experiment">Thử một hồ sơ <span aria-hidden="true">→</span></a>
+            <a class="btn" href="#experiment">Thử một hồ sơ</a>
           </div>
           <article class="landing-evidence">
             <h3>Đọc kết quả toàn tập</h3>
             <p><strong>Recall@10</strong> là tỷ lệ hồ sơ có sản phẩm thực tế trong Top 10. <strong>NDCG@10</strong> cho điểm cao hơn khi sản phẩm đó đứng gần đầu danh sách.</p>
             <p>Trong lần chạy trên toàn danh mục, H3 và mốc đối chứng nội dung cùng tìm trúng <strong>22 trên 646 hồ sơ</strong>. Lần chạy này chưa cho thấy lợi ích tăng thêm từ việc tích hợp.</p>
-            <a href="#results">Xem bảng đánh giá →</a>
-            <a href="#store">Mở cửa hàng mô phỏng →</a>
+            <a href="#results">Xem bảng đánh giá</a>
           </article>
         </section>
       </main>
@@ -116,110 +128,19 @@
     <div id="lab-workspace" hidden>
       <a class="skip" href="#main">Đến nội dung chính</a>
       <aside class="sidebar" id="sidebar">
-        <a class="brand dad-brand" href="#experiment" aria-label="DAD — Thực nghiệm">
-          <img
-            class="dad-logo"
-            src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__"
-            alt="Logo DAD ánh kim bạc nền trong suốt"
-            width="190"
-            height="190"
-            decoding="async"
-            fetchpriority="low"
-          />
-          <span class="dad-brand-rule"></span>
-          <span class="dad-brand-caption">NGHIÊN CỨU HỆ THỐNG GỢI Ý</span>
+        <a class="brand dad-brand" href="#" aria-label="DAD, trang giới thiệu">
+          <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="" width="108" height="108" />
         </a>
         <nav aria-label="Điều hướng chính">
-          <a class="intro-return" href="#">← Trang giới thiệu</a>
-          <a href="#overview" data-nav="overview"
-            ><svg
-              class="nav-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.65"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" /></svg
-            >Tổng quan</a
-          ><a href="#experiment" data-nav="experiment"
-            ><svg
-              class="nav-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.65"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M9 3h6m-5 0v6L4 19a1.4 1.4 0 0 0 1.2 2h13.6a1.4 1.4 0 0 0 1.2-2L14 9V3M7.5 15h9"
-              />
-              <path d="m10 17 1 1m3-6h.01" /></svg
-            >So sánh dự đoán<span class="nav-count">H1–H3</span></a
-          ><a href="#results" data-nav="results"
-            ><svg
-              class="nav-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.65"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 3v17h17M8 16v-5m5 5V6m5 10V9" /></svg
-            >Đánh giá mô hình</a
-          ><a href="#discussion" data-nav="discussion"
-            ><svg
-              class="nav-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.65"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 11a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 1 1 18-4Z" />
-              <path d="M8 9h8m-8 4h5" /></svg
-            >Nhận xét và cải tiến</a
-          ><a href="#method" data-nav="method"
-            ><svg
-              class="nav-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.65"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="5" y="4" width="14" height="18" rx="2" />
-              <path d="M9 2h6v4H9zM9 11l2 2 4-4m-6 9h6" /></svg
-            >Dữ liệu và mô hình</a
-          >
-          <a href="#store" data-nav="store">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 9h18l-2-5H5L3 9Zm2 0v11h14V9M9 20v-6h6v6"/>
-            </svg>
-            Cửa hàng mô phỏng
-          </a>
+          <a href="#store" data-nav="store">Cửa hàng thử</a>
+          <a href="#overview" data-nav="overview">Tổng quan</a>
+          <a href="#experiment" data-nav="experiment">Thử nghiệm mô hình</a>
+          <a href="#results" data-nav="results">Đánh giá mô hình</a>
+          <a href="#discussion" data-nav="discussion">Nhận xét và cải tiến</a>
+          <a href="#method" data-nav="method">Dữ liệu và mô hình</a>
         </nav>
         <div class="sidebar-bottom">
-          <div class="dataset-badge">
-            <span class="dot"></span> AMAZON ALL BEAUTY
-          </div>
-          <p>
-            H1 · Tuần tự & thời gian<br />H2 · Đồ thị & nội dung<br />H3 · Tích
-            hợp H1–H2
-          </p>
+          <p>Amazon All Beauty</p>
           <div class="run-chip">
             Mã thử nghiệm <code id="run-id">đang tải…</code>
           </div>
@@ -248,12 +169,12 @@
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <div>
-            <span id="view-title">So sánh dự đoán</span>
+          <img class="brand-logo lab-mobile-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="DAD" width="36" height="36" />
+          <span id="view-title">Thử nghiệm mô hình</span>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline btn-small" data-theme-toggle aria-pressed="false">Nền tối</button>
+            <a class="btn btn-outline btn-small intro-return" href="#">Về trang giới thiệu</a>
           </div>
-          <span class="status"
-            ><span class="dot"></span>Kết quả đã huấn luyện</span
-          >
         </header>
         <main id="main" tabindex="-1">
           <div class="loading-shell" role="status">

@@ -62,7 +62,9 @@ API docs: `/api/docs`. Health check: `/healthz`. Web runtime đọc score bằng
 
 ## Cửa hàng mô phỏng tích hợp
 
-Trong menu web chính, mở **Cửa hàng mô phỏng**. Chọn hồ sơ hoặc sản phẩm quan tâm, xem gợi ý còn hàng, mở chi tiết hoặc thêm vào giỏ, rồi tạo đơn thử. Phần **Vận hành và đối chiếu** hiển thị đơn, tồn kho còn lại và phễu hành vi. Có thể xuất tồn kho/nhật ký, nhập snapshot CSV và bật phân nhóm A/B cho lượt gợi ý tiếp theo.
+Trong menu web chính, mở **Cửa hàng thử**. Chọn hồ sơ hoặc sản phẩm quan tâm, xem gợi ý còn hàng, mở chi tiết hoặc thêm vào giỏ, rồi tạo đơn thử. Phần **Vận hành và đối chiếu** hiển thị đơn, tồn kho còn lại và phễu hành vi. Có thể xuất tồn kho/nhật ký, nhập snapshot CSV và bật phân nhóm A/B cho lượt gợi ý tiếp theo.
+
+Ảnh sản phẩm được ghép theo mã Amazon từ metadata Amazon Reviews 2023, danh mục All Beauty. Danh sách nguồn nằm ở `artifacts/web/product_photos.json`. Ảnh dùng thường xuyên được lưu cùng web. Khi thiếu ảnh hoặc nguồn không tải được, giao diện hiển thị trạng thái tương ứng. [Nguồn dữ liệu](https://amazon-reviews-2023.github.io/)
 
 Giá và tồn kho mẫu, lượt nhấp và đơn thử chỉ dùng để trình diễn. Mỗi cookie trình duyệt có SQLite tạm riêng. Phiên hết hạn sau 4 giờ, toàn bộ dữ liệu thử mất khi máy chủ khởi động lại. Luồng này chưa kết nối ERP/POS, thanh toán, dữ liệu khách hàng hoặc hệ thống doanh nghiệp.
 
@@ -70,7 +72,7 @@ Giá và tồn kho mẫu, lượt nhấp và đơn thử chỉ dùng để trìn
 
 `retail_demo.py` là giao diện Streamlit cũ để tham khảo. Web chính dùng lại nghiệp vụ trong `src/business.py` qua API cửa hàng. Muốn chạy riêng cần `requirements-legacy.txt`. Dữ liệu runtime SQLite và upload không được đưa lên GitHub. Kịch bản doanh nghiệp trong `docs/PILOT.md` là tham khảo ứng dụng về sau, không phải mục tiêu của demo thực nghiệm hiện tại.
 
-Giao diện dùng chữ serif cho tiêu đề, chữ sans-serif hệ thống cho phần thao tác và logo DAD cho điều hướng. H3 có trong nhóm mô hình mặc định khi đối chiếu và bảng kết quả chính; trọng số/kết quả thực nghiệm giữ nguyên.
+Giao diện dùng phông Arial và tên nhóm DAD ở thanh điều hướng. H3 có trong nhóm mô hình mặc định khi đối chiếu và bảng kết quả chính; trọng số/kết quả thực nghiệm giữ nguyên.
 
 Giao diện dùng tên chức năng tiếng Việt: So sánh dự đoán, Đánh giá mô hình, Nhận xét và cải tiến, Dữ liệu và phương pháp. Bảng kết quả hiển thị số người tìm trúng trên tổng số người dùng, tỷ lệ tìm trúng, điểm thứ hạng và độ phủ; khoảng tin cậy nằm trong phần chi tiết. Tên thuật toán chuẩn và tên sản phẩm trong dữ liệu gốc được giữ nguyên.
 

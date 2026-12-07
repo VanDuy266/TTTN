@@ -25,6 +25,12 @@ class ResearchLab:
         self.path=Path(path)
         read=lambda name:json.loads((self.path/name).read_text())
         self.manifest=read('manifest.json');self.catalog=read('catalog.json')
+        manifest = self.path / 'product_photos.json'
+        self.product_photos = read(manifest.name) if manifest.is_file() else {}
+        self.product_photos.update({
+            photo.stem: f'/static/products/{photo.name}'
+            for photo in (ROOT / 'web/static/products').glob('*.jpg')
+        })
         self.profiles=read('profiles.json');self.by_id={p['profile']:p for p in self.profiles}
         self.metrics=read('metrics.json');self.contrasts=read('contrasts.json')
         self.study=model_study(self.manifest,read('study_data.json'))
@@ -34,7 +40,8 @@ class ResearchLab:
             if a.shape!=(len(self.profiles),len(self.catalog)):raise RuntimeError('Score artifact shape mismatch')
     def item(self,index):
         item=self.catalog[int(index)]
-        return {'item_id':item['item_id'],'title':item['title'],'warm':bool(item['in_train'])}
+        return {'item_id':item['item_id'],'title':item['title'],'warm':bool(item['in_train']),
+                'photo_url':self.product_photos.get(item['item_id'])}
     def compare(self,payload):
         if payload.profile_id not in self.by_id:raise HTTPException(404,'Không tìm thấy hồ sơ trong tập test.')
         if len(set(payload.models))!=len(payload.models):raise HTTPException(422,'Danh sách mô hình bị trùng.')
@@ -85,8 +92,7 @@ def lab(request):return request.app.state.lab
 @app.get('/',response_class=HTMLResponse)
 def index():
     static = ROOT / 'web/static'
-    files = [static / name for name in ('app.js', 'style.css', 'landing.css')]
-    files.extend(sorted((static / 'products').glob('*.jpg')))
+    files = [static / name for name in ('app.js', 'style.css', 'landing.css', 'theme.css')]
     assets = b''.join(path.read_bytes() for path in files)
     version=hashlib.sha256(assets).hexdigest()[:12]
     page=(ROOT/'web/index.html').read_text().replace('__ASSET_VERSION__',version)

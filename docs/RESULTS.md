@@ -1,4 +1,4 @@
-# Kết quả hiện hành — DAD · RecLab
+# Kết quả hiện hành — DAD
 
 Run ID: `a7a85e27f1a1`. Seed 42, CPU 2 luồng. Điểm được sinh bằng `train.py` và `export_web.py`.
 

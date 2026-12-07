@@ -1,0 +1,145 @@
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topbar .header-actions {
+  margin-left: auto;
+}
+
+[data-theme-toggle] {
+  white-space: nowrap;
+  min-height: 40px;
+}
+
+[data-theme-toggle][aria-pressed="true"] {
+  background: var(--active-surface, #e7f1ed);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 540px) {
+  .landing-nav .header-actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar [data-theme-toggle] {
+    padding-inline: 7px;
+  }
+  .topbar #view-title {
+    display: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #152019;
+  --paper: #202b24;
+  --ink: #edf4ef;
+  --muted: #b8c8be;
+  --border: #43534a;
+  --accent: #a3d8c6;
+  --green: #33705e;
+  --active-surface: #29483c;
+  --soft-surface: #26342c;
+  --line: var(--border);
+  --line-dark: var(--border);
+}
+
+[data-theme="dark"] :is(.topbar, .panel, .stats, .stat, .metrics-table,
+  .model-card, .study-strip, .research-score-tiles > div,
+  .experiment-controls fieldset, .disclosure, .btn-outline, .icon-button,
+  .store-product-dialog, .skip, [data-view="results"] .result-controls) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] :is(.landing-hero, .page-guide, .empty, .notice,
+  .direction-tabs button, .metrics-table th, .method-grid > div, .weight-formula,
+  .tag, .study-counts, .benchmark-result, .store-funnel > div, .store-quantity button,
+  .selected-models span, .section-tag, .research-direction-id, .hit-badge,
+  .priority-number, .definition-grid > div, .research-data-dimensions div, .direction-hit) {
+  background: var(--soft-surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] :is(.sidebar nav > a:hover, .sidebar nav > a[aria-current="page"],
+  .store-categories button:hover, .store-categories button[aria-pressed="true"],
+  .model-option:has(input:checked), .preset.active, .metrics-table tr.best,
+  .rank-highlight, .direction-hit.is-hit,
+  [data-view="experiment"] .direction-tabs button[aria-pressed="true"],
+  [data-view="experiment"] .ranking-list .target,
+  [data-view="experiment"] .compact-target) {
+  background: var(--active-surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] :is(input:not([type="checkbox"]), select, textarea) {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] :is(.btn-outline, .inline-link, .ranking-link, .store-funnel dd,
+  .direction-tabs strong, .page-guide h2, .page-guide dt, .best-label,
+  .disclosure summary, .definition-grid dt, .compact-definition summary) {
+  color: var(--accent);
+}
+
+[data-theme="dark"] :is(label, .model-option, .model-family, .ranking-pos,
+  .ranking-item small, .compact-target code, .target-label, .definition-grid dd,
+  .compact-definition summary > span, .compact-score p, .compact-score p span,
+  .metric-sub, .method-step p, .page-guide dd, .table-caption,
+  .research-hero-data p, .direction-facts dt, .footer a, .protocol-note,
+  .stat small, .notes li, .panel-index) {
+  color: var(--muted);
+}
+
+[data-theme="dark"] :is(.store-product-meta strong, .store-dialog-price, .notice-error, .notice-error strong) {
+  color: #ffc2ae;
+}
+
+[data-theme="dark"] :is(.stats, .metric-num, .metrics-table td, .ranking-item, .landing-hero,
+  .model-option, .preset, .store-section, .table-wrap, .landing-products a) {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .landing-products a img,
+[data-theme="dark"] .product-photo img {
+  background: white;
+}
+
+[data-theme="dark"] :is(.research-bar-track, .research-distribution, .bar-track, .store-funnel-track) {
+  background: #3a4d42;
+}
+
+[data-theme="dark"] :is(.store-funnel-track span, .bar-fill, .research-bar-track span) {
+  background: #78ad9b;
+}
+
+[data-theme="dark"] .store-cart-dock {
+  background: var(--active-surface);
+}
+
+[data-theme="dark"] .research-score-tiles dd,
+[data-theme="dark"] .study-strip strong {
+  color: var(--accent);
+}
+
+[data-theme="dark"] .research-score-tiles dt,
+[data-theme="dark"] .research-score-tiles .score-detail,
+[data-theme="dark"] input::placeholder {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .header-actions [data-theme-toggle][aria-pressed="true"] {
+  background: var(--active-surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}

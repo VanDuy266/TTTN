@@ -1,4 +1,4 @@
-# Triển khai DAD · RecLab trên Render
+# Triển khai DAD trên Render
 
 Runtime đã chuyển sang **FastAPI + HTML/CSS/JavaScript**, không dùng Streamlit hoặc WebSocket Streamlit.
 
@@ -12,7 +12,7 @@ Mở [Deploy to Render](https://render.com/deploy?repo=https://github.com/VanDuy
 - Start: `uvicorn app:app --host 0.0.0.0 --port $PORT`.
 - Health: `/healthz`.
 
-Giữ tên resource `beauty-intelligence-demo` để phù hợp blueprint trước; tên hiển thị của sản phẩm là DAD · RecLab. Không chọn gói trả phí nếu chưa được chủ tài khoản đồng ý.
+Giữ tên resource `beauty-intelligence-demo` để phù hợp blueprint trước; tên hiển thị của sản phẩm là DAD. Không chọn gói trả phí nếu chưa được chủ tài khoản đồng ý.
 
 ## Dịch vụ Render đã có từ bản Streamlit
 

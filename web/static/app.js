@@ -17,11 +17,11 @@ const pct = (v) => `${num(v * 100, 2)}%`;
 const decimal = (v) => num(v, 4);
 const routes = {
   overview: "Tổng quan đề tài",
-  experiment: "So sánh dự đoán",
+  experiment: "Thử nghiệm mô hình",
   results: "Đánh giá mô hình",
   discussion: "Nhận xét và cải tiến",
   method: "Dữ liệu và mô hình",
-  store: "Cửa hàng mô phỏng",
+  store: "Cửa hàng thử",
 };
 const state = {
   bootstrap: null,
@@ -76,7 +76,7 @@ function pageGuide(view) {
   const guides = {
     overview: [
       ["Đề tài thử gì?", "Web kiểm tra xem các mô hình có đưa sản phẩm người dùng đã chọn vào 10 gợi ý đầu hay không."],
-      ["Xem theo thứ tự nào?", "Chạy thử một hồ sơ trong So sánh dự đoán, xem kết quả toàn tập ở Đánh giá mô hình, rồi tạo đơn thử ở Cửa hàng mô phỏng."],
+      ["Xem theo thứ tự nào?", "Chạy thử một hồ sơ trong Thử nghiệm mô hình, xem kết quả toàn tập ở Đánh giá mô hình, rồi tạo đơn thử ở Cửa hàng thử."],
     ],
     experiment: [
       ["Chọn một hồ sơ để thử", "Chọn H1, H2, H3 hoặc tất cả, rồi bấm Chạy so sánh để xem sản phẩm thực tế được xếp hạng bao nhiêu."],
@@ -97,8 +97,8 @@ function pageGuide(view) {
       ["Tìm thuật toán ở đâu?", "Mở Cấu trúc từng hướng nghiên cứu để xem đầu vào, cách xử lý, đầu ra và thông số của H1, H2 hoặc H3."],
     ],
     store: [
-      ["Muốn chạy gợi ý bằng H3?", "Chọn hồ sơ KH-…, để trống Sản phẩm quan tâm và tắt A/B mô phỏng. Bấm Xem gợi ý rồi tìm dòng Xếp hạng từ điểm đã lưu."],
-      ["Muốn thử một đơn hàng?", "Mở Chi tiết, ghi số tồn, thêm 1 món rồi chọn Tạo đơn thử. Bấm Đối chiếu đơn và tồn kho để xem số tồn giảm 1."],
+      ["Thử gợi ý cho một hồ sơ", "Mở Tùy chỉnh gợi ý, chọn hồ sơ KH-…, để trống sản phẩm quan tâm và tắt phân nhóm A/B trong mục Vận hành. Sau đó chọn Xem gợi ý."],
+      ["Thử đặt một sản phẩm", "Bấm vào ảnh để xem chi tiết và số lượng còn trong kho. Thêm sản phẩm, chọn Tạo đơn thử rồi mở phần đối chiếu tồn kho."],
     ],
   };
   return `<section class="page-guide" aria-label="Hướng dẫn sử dụng trang">
@@ -181,14 +181,14 @@ function overview() {
         <p>Khám phá ba hướng nghiên cứu, so sánh dự đoán trên cùng dữ liệu và chạy thử quy trình mua hàng.</p>
         <div class="hero-actions">
           <a href="#experiment" class="btn">Chạy thực nghiệm</a>
-          <a href="#store" class="btn btn-outline">Cửa hàng mô phỏng</a>
+          <a href="#store" class="btn btn-outline">Cửa hàng thử</a>
         </div>
       </div>
       <div class="research-hero-data">
         <h2>Kết quả trên toàn danh mục</h2>
         <p>Tỷ lệ tìm trúng Top 10 · ${num(a.users)} hồ sơ</p>
         <div id="overview-chart">${loading()}</div>
-        <a href="#results" class="inline-link">Mở bảng đánh giá →</a>
+        <a href="#results" class="inline-link">Mở bảng đánh giá</a>
       </div>
     </section>
     ${pageGuide("overview")}
@@ -204,7 +204,7 @@ function overview() {
         <span class="research-direction-code">${h(d.id.toUpperCase())}</span>
         <h3>${h(d.name.split(" — ")[1])}</h3>
         <p>${h(d.input)}</p>
-        <a href="#method/${h(d.id)}" class="inline-link">Xem phương pháp →</a>
+        <a href="#method/${h(d.id)}" class="inline-link">Xem phương pháp</a>
       </article>`).join("")}</div>
     <details class="disclosure"><summary>Bảng kết quả chi tiết trên toàn danh mục</summary><div id="overview-metrics">${loading()}</div></details>`;
   const generation = state.generation;
@@ -278,7 +278,7 @@ async function compareDirections(container, protocol) {
         ${visible.length ? `<div class="table-wrap" tabindex="0" role="region" aria-label="Kết quả Top 10 theo hồ sơ">
           <table class="metrics-table direction-profile-table">
             <thead><tr><th scope="col">Hồ sơ</th>${ids.map((id) => `<th scope="col">${id.toUpperCase()}</th>`).join("")}</tr></thead>
-            <tbody>${visible.map((profile) => `<tr><th scope="row"><button type="button" class="ranking-link" data-direction-profile="${h(profile.id)}">${h(profile.id)} <span aria-hidden="true">→</span></button></th>
+            <tbody>${visible.map((profile) => `<tr><th scope="row"><button type="button" class="ranking-link" data-direction-profile="${h(profile.id)}">${h(profile.id)}</button></th>
               ${ids.map((id) => {
                 const rank = profile.ranks[id];
                 const hit = rank <= data.top_k;
@@ -338,11 +338,10 @@ function experiment() {
   const b = state.bootstrap;
   $("#main").innerHTML =
     heading(
-      "So sánh dự đoán",
-      "Chọn một hồ sơ để xem các mô hình xếp sản phẩm thực tế ở vị trí nào trong danh sách gợi ý.",
+      "Thử nghiệm mô hình",
+      "Chọn mô hình và hồ sơ để xem sản phẩm thực tế đứng ở vị trí nào trong danh sách gợi ý.",
     ) +
-    `<div class="section-heading"><h2>Thử dự đoán từng hồ sơ</h2></div>
-    <form id="experiment-form" class="panel experiment-controls">
+    `<form id="experiment-form" class="panel experiment-controls">
       <fieldset>
         <legend>Hướng nghiên cứu</legend>
         <div class="direction-tabs" role="group" aria-label="Hướng nghiên cứu">
@@ -357,7 +356,7 @@ function experiment() {
       <fieldset>
         <legend>Hồ sơ và phạm vi đánh giá</legend>
         <div class="control-grid">
-          <div><label for="profile-search">Tìm mã người dùng</label><input id="profile-search" placeholder="Ví dụ KH-0020" value="${h(state.query)}" autocomplete="off"></div>
+          <div><label for="profile-search">Tìm mã hồ sơ</label><input id="profile-search" placeholder="Ví dụ KH-0020" value="${h(state.query)}" autocomplete="off"></div>
           <div><label for="profile-select">Hồ sơ kiểm tra</label><select id="profile-select" aria-describedby="profile-feedback" required disabled><option value="">Đang tải…</option></select></div>
           <div><label for="experiment-protocol">Tập ứng viên</label><select id="experiment-protocol" aria-describedby="protocol-note">${protocolOptions(state.protocol)}</select></div>
         </div>
@@ -588,7 +587,7 @@ async function renderBenchmark(container, protocol) {
       </div>
       <p class="table-caption">Dấu + là cao hơn mốc, dấu − là thấp hơn. Đây là chênh lệch quan sát được trên tập kiểm tra.</p>
       </details>
-      <a class="inline-link" href="#results">Xem độ phủ và khoảng tin cậy →</a>`;
+      <a class="inline-link" href="#results">Xem độ phủ và khoảng tin cậy</a>`;
   } catch {
     container.innerHTML = '<p role="alert">Chưa tải được kết quả toàn tập.</p><button type="button" class="btn btn-outline btn-small">Thử lại</button>';
     $("button", container).onclick = () => renderBenchmark(container, protocol);
@@ -615,7 +614,7 @@ function comparisonSummary(data) {
           const note = outsideOutput ? '<small>Ngoài bộ sản phẩm đã học</small>'
             : result.uses_fallback ? '<small>Dự phòng theo độ phổ biến</small>' : "";
           return `<tr>
-            <th scope="row"><a class="ranking-link" href="#ranking-${h(result.model)}" data-action="jump-ranking"><span>${h(result.name)}</span><span aria-hidden="true">→</span></a>${note}</th>
+            <th scope="row"><a class="ranking-link" href="#ranking-${h(result.model)}" data-action="jump-ranking"><span>${h(result.name)}</span></a>${note}</th>
             <td class="metric-num">${num(result.rank)}</td>
             <td>${result.hit10 ? "Có" : "Không"}</td>
             <td class="metric-num">${decimal(result.ndcg10)}</td>
@@ -627,10 +626,26 @@ function comparisonSummary(data) {
       ? '<p class="table-caption">Với sản phẩm ngoài bộ đã học, thứ hạng vẫn được ghi theo giao thức đánh giá. Các sản phẩm bằng điểm được xếp theo mã sản phẩm.</p>' : ""}
   </section>`;
 }
+function productPhoto(item) {
+  const image = item.photo_url
+    ? `<img src="${h(item.photo_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="500" height="500">`
+    : '<span class="store-no-photo">Chưa có ảnh</span>';
+  return `<span class="product-photo">${image}</span>`;
+}
+
+document.addEventListener("error", (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.parentElement?.matches(".product-photo")) return;
+  const fallback = document.createElement("span");
+  fallback.className = "store-no-photo";
+  fallback.textContent = "Ảnh chưa tải được";
+  image.replaceWith(fallback);
+}, true);
+
 function renderCase(data) {
-  const itemRow = (item) => `<li class="ranking-item ${item.is_target ? "target" : ""}"><span class="ranking-pos">${String(item.rank).padStart(2, "0")}</span><div><span class="ranking-title" title="${h(item.title)}">${h(item.title)}</span><small>${h(item.item_id)}${item.is_target ? " · SẢN PHẨM THỰC TẾ" : ""}</small></div></li>`;
-  $("#case-output").innerHTML = `<div class="section-heading"><div><h2 id="case-heading" tabindex="-1">Kết quả · ${h(data.profile_id)}</h2><p>${num(data.candidate_count)} sản phẩm · ${data.results.length} mô hình</p></div><button class="btn btn-outline btn-small" data-action="case-csv">Tải kết quả CSV ↓</button></div>
-    <div class="panel compact-target"><div><span class="target-label">SẢN PHẨM THỰC TẾ</span><h3>${h(data.target.title)}</h3><code>${h(data.target.item_id)}</code></div><span class="tag">${data.target.warm ? "Đã có trong tập huấn luyện" : "Chưa có trong tập huấn luyện"}</span></div>
+  const itemRow = (item) => `<li class="ranking-item ${item.is_target ? "target" : ""}"><span class="ranking-pos">${num(item.rank)}</span>${productPhoto(item)}<div><span class="ranking-title" title="${h(item.title)}">${h(item.title)}</span><small>${h(item.item_id)}${item.is_target ? " · SẢN PHẨM THỰC TẾ" : ""}</small></div></li>`;
+  $("#case-output").innerHTML = `<div class="section-heading"><div><h2 id="case-heading" tabindex="-1">Kết quả · ${h(data.profile_id)}</h2><p><span data-count="${data.candidate_count}">${num(data.candidate_count)}</span> sản phẩm, ${num(data.results.length)} mô hình</p></div><button class="btn btn-outline btn-small" data-action="case-csv">Tải kết quả CSV</button></div>
+    <div class="panel compact-target"><div class="target-product">${productPhoto(data.target)}<div><span class="target-label">Sản phẩm thực tế</span><h3>${h(data.target.title)}</h3><code>${h(data.target.item_id)}</code></div></div><span class="tag">${data.target.warm ? "Đã có trong tập huấn luyện" : "Chưa có trong tập huấn luyện"}</span></div>
     ${data.fallback ? '<div class="notice notice-warning">Không có tương tác trước thời điểm kiểm tra. Các mô hình dùng chung dự phòng theo độ phổ biến.</div>' : ""}
     ${comparisonSummary(data)}
     <section class="panel case-summary" id="case-benchmark"></section>
@@ -641,6 +656,7 @@ function renderCase(data) {
       return `<article class="model-card" id="ranking-${h(result.model)}" tabindex="-1"><header class="model-card-head"><div><span class="model-family">${h(model(result.model).family)}</span><h3>${h(result.name)}</h3></div></header><div class="compact-score"><span class="hit-badge ${result.hit10 ? "" : "miss-badge"}">${badge}</span><p>${unsupported ? "Không có đầu ra đã học" : `Hạng ${num(result.rank)} / ${num(data.candidate_count)}`}<span>NDCG ${decimal(result.ndcg10)}</span></p></div><ol class="ranking-list">${result.top10.slice(0, 5).map(itemRow).join("")}</ol><details class="ranking-more"><summary>Xem hạng 6–10</summary><ol class="ranking-list">${result.top10.slice(5).map(itemRow).join("")}</ol></details></article>`;
     }).join("")}</div>
     <details class="disclosure"><summary>Lịch sử và thông tin thực nghiệm · ${data.history.length} tương tác</summary><div class="table-wrap"><table class="metrics-table"><thead><tr><th>Sản phẩm</th><th>Mốc tương tác</th></tr></thead><tbody>${data.history.map((item) => `<tr><td class="wrap-cell">${h(item.title)}</td><td>${num(item.timestamp)}</td></tr>`).join("") || '<tr><td colspan="2">Hồ sơ này chưa có tương tác trước thời điểm kiểm tra.</td></tr>'}</tbody></table></div><p>Chỉ dùng lịch sử trước mốc ${num(data.cutoff)}; đơn vị thời gian chưa được xác minh. Sản phẩm thực tế thuộc tập kiểm tra.</p><p>Đối chiếu điểm dự đoán đã lưu, không huấn luyện lại. Mã ${h(data.run_id)} · Xếp hạng máy chủ ${num(data.server_ms, 2)} ms.</p></details>`;
+  revealCounts($("#case-output"));
   renderBenchmark($("#case-benchmark"), data.protocol);
 }
 async function results() {
@@ -657,7 +673,7 @@ async function results() {
         ["cold", "Chưa có trong tập huấn luyện"],
       ],
       state.cohort,
-    )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV ↓</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét & kết quả ↓</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
+    )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét và kết quả</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
   const update = async () => {
     const protocol = $("#metrics-protocol").value,
       cohort = $("#metrics-cohort").value;
@@ -827,7 +843,7 @@ async function discussion() {
     $("#discussion-evidence").innerHTML = `
       <div><h2>Bằng chứng từ toàn danh mục</h2>
         <p>Đối chứng nội dung tìm trúng ${num(text.hits10)} trên ${num(text.users)} hồ sơ. Trọng số đồ thị trong H2 kết hợp là ${num(state.bootstrap.audit.h2_graph_weight, 2)}.</p>
-        <a class="inline-link" href="#results">Đối chiếu kết quả →</a>
+        <a class="inline-link" href="#results">Đối chiếu kết quả</a>
       </div>
       <div>${scoreTiles([
         ["Nội dung · toàn tập", pct(text.recall10), `NDCG ${decimal(text.ndcg10)}`],
@@ -977,14 +993,6 @@ const storeRoutes = {
   "content-onboarding-v1": "Gợi ý theo sản phẩm quan tâm",
   "validated-ranking-v1": "Xếp hạng từ điểm đã lưu",
 };
-const storePhoto = {
-  "Chăm sóc da": "skin",
-  "Trang điểm": "makeup",
-  "Chăm sóc tóc": "hair",
-  "Chăm sóc móng": "nail",
-  "Cọ & dụng cụ": "tools",
-};
-const beautyPhoto = (group) => `<span class="beauty-shot beauty-${storePhoto[group] || "collection"}" aria-hidden="true"></span>`;
 const shopMoney = (value) => new Intl.NumberFormat("vi-VN", {
   style: "currency", currency: "VND",
 }).format(value);
@@ -996,21 +1004,11 @@ const storePost = (path, data) => api(`/api/store/${path}`, {
 
 async function storefront() {
   $("#main").innerHTML = `
-    <section class="store-hero" aria-labelledby="store-title">
-      <div class="store-hero-copy">
-        <span class="store-kicker">CỬA HÀNG MÔ PHỎNG</span>
-        <h1 id="store-title">Gợi ý mỹ phẩm<br>cho riêng bạn</h1>
-        <p>Chọn sản phẩm từ bộ dữ liệu Amazon All Beauty và trải nghiệm đặt hàng với giá, tồn kho mô phỏng.</p>
-        <div class="store-tools">
-          <button type="button" class="btn" id="store-start">Khám phá danh mục <span aria-hidden="true">↓</span></button>
-          <button type="button" class="btn store-hero-secondary" id="store-ops-link">Xem vận hành</button>
-        </div>
-      </div>
-      <div class="store-hero-image"><img src="/static/beauty-editorial.webp" alt="" width="1440" height="960" fetchpriority="high"></div>
-    </section>
-    ${pageGuide("store")}
+    <div class="store-heading">
+      ${heading("Cửa hàng thử", "Sản phẩm từ Amazon All Beauty. Giá và tồn kho dùng để thử đặt hàng.")}
+      <button type="button" class="btn btn-outline" id="store-ops-link">Xem vận hành</button>
+    </div>
     <div id="store-workspace" tabindex="-1"></div>`;
-  $("#store-start").onclick = () => ($("[data-store-category]") || $("#store-profile") || $("#store-workspace")).focus();
   $("#store-ops-link").onclick = () => ($("#store-ops-title") || $("#store-workspace")).focus();
   const root = $("#store-workspace");
   root.innerHTML = loading("Đang chuẩn bị cửa hàng…");
@@ -1022,40 +1020,46 @@ async function storefront() {
       shop.checkoutKey = null;
     }
     root.innerHTML = `
-      <section class="store-browse" aria-labelledby="store-browse-title">
-        <h2 id="store-browse-title">Khám phá theo danh mục</h2>
-        <div class="store-categories">
-          ${Object.keys(storePhoto).filter((group) => config.groups.includes(group)).map((group) => `
-            <button type="button" data-store-category="${h(group)}" aria-pressed="false">
-              <span class="store-category-image">${beautyPhoto(group)}</span>
-              <span>${h(group)} <span aria-hidden="true">→</span></span>
-            </button>`).join("")}
-        </div>
-      </section>
+      <nav class="store-categories" aria-label="Danh mục sản phẩm">
+        ${["Tất cả", ...config.groups].map((group) => `
+          <button type="button" data-store-category="${h(group)}" aria-pressed="${group === "Tất cả"}">${h(group)}</button>
+        `).join("")}
+      </nav>
       <div class="store-layout">
         <section class="panel store-section" aria-labelledby="store-recommend-title">
           <h2 id="store-recommend-title">Gợi ý sản phẩm</h2>
-          <form id="store-recommend">
-            <div class="store-fields">
-              <div><label for="store-profile">Hồ sơ</label><select id="store-profile">${options([["Khách mới", "Khách mới"], ...config.profiles.map((id) => [id, id])], "Khách mới")}</select></div>
-              <div><label for="store-group">Nhóm sản phẩm</label><select id="store-group">${options(["Tất cả", ...config.groups].map((group) => [group, group]), "Tất cả")}</select></div>
-            </div>
-            <label for="store-seed">Sản phẩm quan tâm (tùy chọn)</label>
-            <select id="store-seed">${options([["", "Chưa chọn sản phẩm"], ...config.seeds.map((item) => [item.item_id, item.title])], "")}</select>
-            <div class="store-tools store-form-actions">
-              <button class="btn" type="submit">Xem gợi ý</button>
-              <button class="btn btn-outline" type="button" id="store-cart-link">Giỏ hàng</button>
-            </div>
-          </form>
-          <div id="store-recommendations"><p>Chọn hồ sơ rồi xem những sản phẩm đang bán và còn hàng.</p></div>
+          <div class="store-filters">
+            <details class="disclosure">
+              <summary>Tùy chỉnh gợi ý</summary>
+              <form id="store-recommend">
+                <div class="store-fields">
+                  <div><label for="store-profile">Hồ sơ</label><select id="store-profile">${options([["Khách mới", "Khách mới"], ...config.profiles.map((id) => [id, id])], "Khách mới")}</select></div>
+                  <div><label for="store-group">Nhóm sản phẩm</label><select id="store-group">${options(["Tất cả", ...config.groups].map((group) => [group, group]), "Tất cả")}</select></div>
+                </div>
+                <label for="store-seed-search">Tìm sản phẩm theo tên hoặc mã</label>
+                <input id="store-seed-search" type="search" autocomplete="off" placeholder="Ví dụ Bioré">
+                <label for="store-seed">Sản phẩm quan tâm (tùy chọn)</label>
+                <select id="store-seed">${options([["", "Chưa chọn sản phẩm"], ...config.seeds.map((item) => [item.item_id, item.title])], "")}</select>
+                <div class="store-tools store-form-actions">
+                  <button class="btn" type="submit">Xem gợi ý</button>
+                </div>
+              </form>
+            </details>
+            <button class="btn btn-outline" type="button" id="store-cart-link">Giỏ hàng</button>
+          </div>
+          <div id="store-recommendations"><p>Chọn một danh mục để xem sản phẩm gợi ý.</p></div>
         </section>
         <section class="panel store-section store-cart-panel" aria-labelledby="store-cart-title">
           <h2 id="store-cart-title" tabindex="-1">Giỏ hàng thử</h2>
           <div id="store-cart"></div>
           <p id="store-order"></p>
-          <button type="button" class="btn btn-outline" id="store-order-link" hidden>Đối chiếu đơn và tồn kho →</button>
+          <button type="button" class="btn btn-outline" id="store-order-link" hidden>Đối chiếu đơn và tồn kho</button>
         </section>
       </div>
+      <details class="store-help disclosure">
+        <summary>Hướng dẫn thử cửa hàng</summary>
+        ${pageGuide("store")}
+      </details>
       <section class="panel store-section" aria-labelledby="store-ops-title">
         <h2 id="store-ops-title" tabindex="-1">Vận hành và đối chiếu</h2>
         <p>Tồn kho và nhật ký chỉ thuộc phiên trình duyệt này. Dữ liệu thử hết hạn sau 4 giờ hoặc khi máy chủ khởi động lại.</p>
@@ -1120,7 +1124,7 @@ async function storefront() {
       $("strong", dock).textContent = shopMoney(total);
       find("#store-cart").innerHTML = lines.length ? `
         <ul class="store-cart-list">${lines.map((item) => `<li>
-          <div class="store-cart-thumbnail">${beautyPhoto(item.group)}</div>
+          <div class="store-cart-thumbnail">${productPhoto(item)}</div>
           <div class="store-cart-line">
             <strong>${h(item.title)}</strong>
             <span>${shopMoney(item.price)}</span>
@@ -1133,8 +1137,8 @@ async function storefront() {
           <button type="button" class="btn btn-outline btn-small" data-remove="${h(item.item_id)}" aria-label="Bỏ ${h(item.title)}">Bỏ</button>
         </li>`).join("")}</ul>
         <p class="store-cart-total"><span>Tạm tính</span><strong>${shopMoney(total)}</strong></p>
-        <button type="button" class="btn" id="store-checkout">Tạo đơn thử <span aria-hidden="true">→</span></button>` :
-        '<div class="store-cart-empty"><span aria-hidden="true">＋</span><p>Giỏ hàng đang trống.</p></div>';
+        <button type="button" class="btn" id="store-checkout">Tạo đơn thử</button>` :
+        '<p class="store-cart-empty">Giỏ hàng đang trống.</p>';
     }
 
     let operationsGeneration = 0;
@@ -1170,6 +1174,17 @@ async function storefront() {
       item_id: id, event, request_id: current.request_id,
     });
     const selectGroup = find("#store-group");
+    const seedInput = find("#store-seed-search");
+    const seedSelect = find("#store-seed");
+    seedInput.oninput = () => {
+      const query = seedInput.value.trim().toLowerCase();
+      const products = config.seeds.filter(({ title, item_id }) =>
+        title.toLowerCase().includes(query) || item_id.toLowerCase().includes(query));
+      seedSelect.innerHTML = options([
+        ["", products.length ? "Chưa chọn sản phẩm" : "Không tìm thấy sản phẩm"],
+        ...products.map(({ item_id, title }) => [item_id, title]),
+      ], seedSelect.value);
+    };
     const categoryButtons = $$("[data-store-category]", root);
     const syncCategories = () => categoryButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.storeCategory === selectGroup.value));
@@ -1182,28 +1197,33 @@ async function storefront() {
         find("#store-recommend").requestSubmit();
       };
     });
+    const showRecommendations = (focusResults) => act(async () => {
+      const response = await storePost("recommendations", {
+        profile: find("#store-profile").value, group: selectGroup.value,
+        seed: find("#store-seed").value, cart_ids: [...shop.cart.keys()],
+      });
+      if (!root.isConnected) return;
+      current = response;
+      find("#store-recommendations").innerHTML = `
+        <div class="store-results-head">
+          <h3 tabindex="-1">Sản phẩm gợi ý (${num(current.items.length)})</h3>
+          <p class="store-route">${h(storeRoutes[current.route])}</p>
+        </div>
+        ${current.items.length ? `<div class="store-products">${current.items.map((item) => `<article>
+          <button type="button" class="store-product-image" data-detail="${h(item.item_id)}" aria-label="Xem chi tiết ${h(item.title)}" aria-haspopup="dialog">${productPhoto(item)}</button>
+          <div class="store-product-copy">
+            <small class="store-product-category">${h(item.group)}</small>
+            <h3 title="${h(item.title)}">${h(item.title)}</h3>
+            <p class="store-product-meta"><strong>${shopMoney(item.price)}</strong><span>Còn ${num(item.stock)}</span></p>
+            <button type="button" class="btn btn-small" data-add="${h(item.item_id)}">Thêm vào giỏ</button>
+          </div>
+        </article>`).join("")}</div>` : "<p>Không có sản phẩm còn hàng với lựa chọn này.</p>"}`;
+      if (focusResults) find(".store-results-head h3").focus();
+      refreshAfterChange();
+    });
     find("#store-recommend").onsubmit = (event) => {
       event.preventDefault();
-      act(async () => {
-        current = await storePost("recommendations", {
-          profile: find("#store-profile").value, group: find("#store-group").value,
-          seed: find("#store-seed").value, cart_ids: [...shop.cart.keys()],
-        });
-        find("#store-recommendations").innerHTML = `
-          <div class="store-results-head"><div><h3 tabindex="-1">Sản phẩm gợi ý</h3><p class="store-route">${h(storeRoutes[current.route])} · ${num(current.items.length)} sản phẩm</p></div>
-          ${current.items.length ? '<small>Ảnh minh họa theo danh mục</small>' : ""}</div>
-          ${current.items.length ? `<div class="store-products">${current.items.map((item) => `<article>
-            <div class="store-product-image">${beautyPhoto(item.group)}</div>
-            <div class="store-product-copy">
-            <small class="store-product-category">${h(item.group)}</small><h3 title="${h(item.title)}">${h(item.title)}</h3>
-            <p class="store-product-meta"><strong>${shopMoney(item.price)}</strong><span>Còn ${num(item.stock)}</span></p>
-            <div class="store-tools"><button type="button" class="btn btn-outline btn-small" data-detail="${h(item.item_id)}" aria-haspopup="dialog">Chi tiết</button>
-            <button type="button" class="btn btn-small" data-add="${h(item.item_id)}">Thêm giỏ</button></div>
-            </div>
-          </article>`).join("")}</div>` : "<p>Không có sản phẩm khả dụng với lựa chọn này.</p>"}`;
-        find(".store-results-head h3").focus();
-        refreshAfterChange();
-      });
+      showRecommendations(true);
     };
     const dialog = find(".store-product-dialog");
     const addToCart = (item) => act(async () => {
@@ -1235,14 +1255,14 @@ async function storefront() {
         await track(id, "click");
         if (!root.isConnected) return;
         find(".store-dialog-content").innerHTML = `
-          <div class="store-dialog-image">${beautyPhoto(item.group)}</div>
+          <div class="store-dialog-image">${productPhoto(item)}</div>
           <div class="store-dialog-copy">
             <button class="btn btn-outline btn-small" type="button" data-dialog-close autofocus>Đóng</button>
-            <p class="store-product-category">${h(item.group)} · Ảnh minh họa</p>
+            <p class="store-product-category">${h(item.group)}</p>
             <h2 id="store-dialog-title">${h(item.title)}</h2>
             <p>Mã sản phẩm ${h(item.item_id)} · Còn ${num(item.stock)}</p>
             <p class="store-dialog-price">${shopMoney(item.price)}</p>
-            <button type="button" class="btn" data-dialog-add>Thêm giỏ</button>
+            <button type="button" class="btn" data-dialog-add>Thêm vào giỏ</button>
             <p class="notice notice-error" role="alert" hidden></p>
           </div>`;
         dialog.showModal();
@@ -1314,11 +1334,8 @@ async function storefront() {
       });
     };
     cartView();
-    try {
-      await loadOperations();
-    } catch (error) {
-      fail(error);
-    }
+    if (!shop.pending) await showRecommendations(false);
+    if (!current && root.isConnected) refreshAfterChange();
   } catch (error) {
     root.innerHTML = errorBlock(error);
   }
@@ -1333,11 +1350,13 @@ function render() {
   const menuWasOpen = $("#sidebar").classList.contains("open");
   const [route, direction] = location.hash.slice(1).split("/");
   const workspace = $("#lab-workspace");
+  const landing = $("#landing");
   const wasInLab = !workspace.hidden;
   const showLab = Boolean(route) && !route.startsWith("intro-");
   workspace.hidden = !showLab;
-  $("#landing").hidden = showLab;
+  landing.hidden = showLab;
   if (!showLab) {
+    showLandingSteps(landing);
     setMenu(false);
     const section = document.getElementById(route);
     if (section) section.scrollIntoView();
@@ -1433,6 +1452,51 @@ document.addEventListener("click", (e) => {
       break;
   }
 });
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function revealCounts(root) {
+  if (reducedMotion.matches) return;
+  $$("[data-count]", root).forEach((counter) => {
+    if (counter.dataset.animated) return;
+    counter.dataset.animated = "true";
+    const value = Number(counter.dataset.count);
+    const label = document.createElement("span");
+    label.className = "screen-reader";
+    label.textContent = counter.textContent;
+    const visual = document.createElement("span");
+    visual.setAttribute("aria-hidden", "true");
+    counter.replaceChildren(label, visual);
+    const started = performance.now();
+    const frame = (now) => {
+      const progress = Math.min(1, Math.max(0, (now - started) / 780));
+      visual.textContent = num(Math.round(value * (1 - (1 - progress) ** 3)));
+      if (progress < 1 && counter.isConnected) requestAnimationFrame(frame);
+    };
+    frame(started);
+  });
+}
+
+function showLandingSteps(landing) {
+  if (landing.dataset.animated || reducedMotion.matches) return;
+  landing.dataset.animated = "true";
+  revealCounts(landing);
+  const step = $("#demo-step");
+  const messages = [
+    "So sánh kết quả của H1, H2 và H3.",
+    "Xem ảnh sản phẩm, thứ hạng và 10 gợi ý đầu tiên.",
+  ];
+  messages.forEach((message, index) => {
+    window.setTimeout(() => {
+      if (landing.hidden || reducedMotion.matches) return;
+      step.textContent = message;
+      step.animate(
+        [{ opacity: 0, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }],
+        { duration: 240, easing: "ease-out" },
+      );
+    }, (index + 1) * 1300);
+  });
+}
+
 window.addEventListener("hashchange", render);
 let initializing = false;
 async function init() {
@@ -1452,4 +1516,18 @@ async function init() {
     initializing = false;
   }
 }
+const themeControls = $$("[data-theme-toggle]");
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $("meta[name=theme-color]").content = dark ? "#152019" : "#f6f7f5";
+  themeControls.forEach((button) => button.setAttribute("aria-pressed", String(dark)));
+}
+themeControls.forEach((button) => button.addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  applyTheme(dark);
+  try {
+    localStorage.setItem("dad-theme", dark ? "dark" : "light");
+  } catch {}
+}));
+applyTheme(document.documentElement.dataset.theme === "dark");
 render();

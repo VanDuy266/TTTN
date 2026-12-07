@@ -1,4 +1,4 @@
-# Kiểm chứng DAD · RecLab — Web độc lập Streamlit
+# Kiểm chứng DAD — Web độc lập Streamlit
 
 ## Kết quả kiểm tra
 
