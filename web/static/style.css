@@ -4045,18 +4045,42 @@ input::placeholder {
   grid-template-columns: 1.5em 42px minmax(0, 1fr);
 }
 
-.experiment-controls {
+/* Keep the LED visible after the light sweep has finished. */
+:is(.landing-hero, .experiment-controls, .store-categories) {
   position: relative;
 }
 
-.experiment-controls::before {
+:is(.landing-hero, .experiment-controls, .store-categories)::before,
+:is(.landing-hero, .experiment-controls, .store-categories)::after {
   content: "";
   position: absolute;
-  inset: 0 10% auto;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #62ad98, #e8b774, transparent);
-  animation: light-on 1.4s ease-out both;
+  inset: 0 16px auto;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
   pointer-events: none;
+}
+
+:is(.landing-hero, .experiment-controls, .store-categories)::before {
+  background: linear-gradient(90deg, #008475, #37d9ba 54%, #d9892e);
+  box-shadow: 0 2px 10px #00b89980;
+}
+
+:is(.landing-hero, .experiment-controls, .store-categories)::after {
+  background: linear-gradient(90deg, transparent, #f1fffc 50%, transparent) no-repeat;
+  background-size: 26% 100%;
+  animation: dad-led-sweep 3.4s ease-in-out both;
+}
+
+@keyframes dad-led-sweep {
+  0% { background-position: left; opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { background-position: right; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.landing-hero, .experiment-controls, .store-categories)::after {
+    display: none;
+  }
 }
 
 #main :is(.page-heading p, .section-heading p, .disclosure summary, fieldset legend) {
