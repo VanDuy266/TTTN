@@ -13,6 +13,16 @@ def main():
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(BASE, wait_until='networkidle')
+        expect(page.locator('#landing-title')).to_be_visible()
+        expect(page.locator('#lab-workspace')).to_be_hidden()
+        assert page.locator('.landing-products img').evaluate_all('imgs => imgs.length === 3 && imgs.every(img => img.complete && img.naturalWidth > 0)')
+        page.locator('.landing-nav a[href="#intro-models"]').click()
+        expect(page.locator('#intro-models-title')).to_be_in_viewport()
+        page.locator('.landing-card a[href="#method/h2"]').click()
+        expect(page.locator('#direction-h2 details.compact-definition')).to_have_attribute('open', '')
+        page.locator('.intro-return').click()
+        expect(page.locator('#landing-title')).to_be_focused()
+        page.locator('.landing-hero a[href="#experiment"]').click()
         page.wait_for_function('document.querySelector("#profile-select")?.value?.startsWith("KH-")')
         assert page.locator('[data-group=h1]').get_attribute('aria-pressed') == 'true'
         assert page.locator('.advanced-controls').get_attribute('open') is None
@@ -25,6 +35,13 @@ def main():
             assert page.locator('.model-card > .ranking-list').first.locator('li').count() == 5
             page.locator('.ranking-more summary').first.click()
             assert page.locator('.ranking-more').first.locator('li').count() == 5
+        page.locator('#direction-cohort summary').click()
+        expect(page.locator('.direction-profile-table')).to_be_visible()
+        page.locator('#direction-protocol').select_option('sampled100')
+        expect(page.locator('.direction-profile-table')).to_be_visible()
+        expect(page.locator('#experiment-protocol')).to_have_value('sampled100')
+        page.locator('[data-direction-profile]').first.click()
+        expect(page.locator('.model-card')).to_have_count(7)
         page.locator('.ranking-link').first.click()
         expect(page.locator('.model-card').first).to_be_focused()
         with page.expect_download() as download:
@@ -47,6 +64,10 @@ def main():
         mobile = browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
         mobile.on('pageerror', lambda e: errors.append(str(e)))
         mobile.goto(BASE, wait_until='networkidle')
+        expect(mobile.locator('#landing-title')).to_be_visible()
+        assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        expect(mobile.locator('#intro-team li')).to_have_text(['Duy', 'Ân', 'Đạt'])
+        mobile.locator('.landing-enter').click()
         mobile.wait_for_function('document.querySelector("#profile-select")?.value?.startsWith("KH-")')
         mobile.locator('[data-group=h3]').click()
         mobile.locator('#run-button').click()

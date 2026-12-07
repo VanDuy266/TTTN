@@ -84,7 +84,10 @@ def lab(request):return request.app.state.lab
 
 @app.get('/',response_class=HTMLResponse)
 def index():
-    assets=b''.join((ROOT/'web/static'/f).read_bytes() for f in ['app.js','style.css'])
+    static = ROOT / 'web/static'
+    files = [static / name for name in ('app.js', 'style.css', 'landing.css')]
+    files.extend(sorted((static / 'products').glob('*.jpg')))
+    assets = b''.join(path.read_bytes() for path in files)
     version=hashlib.sha256(assets).hexdigest()[:12]
     page=(ROOT/'web/index.html').read_text().replace('__ASSET_VERSION__',version)
     return HTMLResponse(page,headers={'Cache-Control':'no-cache'})

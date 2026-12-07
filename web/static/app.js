@@ -79,9 +79,9 @@ function pageGuide(view) {
       ["Xem theo thứ tự nào?", "Chạy thử một hồ sơ trong So sánh dự đoán, xem kết quả toàn tập ở Đánh giá mô hình, rồi tạo đơn thử ở Cửa hàng mô phỏng."],
     ],
     experiment: [
-      ["Hướng nào tìm trúng nhiều hơn?", "Đọc số hồ sơ trúng Top 10 của H1, H2 và H3. Chọn Lọc theo kết quả Top 10 để xem các hồ sơ mà từng hướng tìm trúng."],
+      ["Chọn một hồ sơ để thử", "Chọn H1, H2, H3 hoặc tất cả, rồi bấm Chạy so sánh để xem sản phẩm thực tế được xếp hạng bao nhiêu."],
       [`${num(users)} hồ sơ và 100 ứng viên là gì?`, `${num(users)} là số hồ sơ kiểm tra. Mỗi hồ sơ được xếp hạng trên 100 sản phẩm lấy mẫu hoặc toàn bộ ${num(catalog)} sản phẩm, tùy lựa chọn của bạn.`],
-      ["Xem một ví dụ cụ thể", "Bấm mã hồ sơ trong bảng. Web sẽ mở sản phẩm thực tế, thứ hạng và 10 gợi ý của từng mô hình."],
+      ["Xem kết quả toàn tập", "Bảng ở cuối trang đếm số hồ sơ mà từng hướng đưa sản phẩm thực tế vào Top 10. Bấm mã hồ sơ trong bảng để mở gợi ý chi tiết."],
     ],
     results: [
       ["Chọn cùng một phạm vi", "Chọn tập ứng viên và nhóm người dùng trước. So sánh các cột mô hình trên cùng một biểu đồ."],
@@ -339,17 +339,9 @@ function experiment() {
   $("#main").innerHTML =
     heading(
       "So sánh dự đoán",
-      "So sánh H1, H2 và H3 trên toàn tập. Mở một hồ sơ để xem danh sách gợi ý cụ thể.",
+      "Chọn một hồ sơ để xem các mô hình xếp sản phẩm thực tế ở vị trí nào trong danh sách gợi ý.",
     ) +
-    `${pageGuide("experiment")}<section class="panel direction-cohort" aria-labelledby="direction-cohort-title">
-      <div class="metrics-panel-head">
-        <h2 id="direction-cohort-title">So sánh H1, H2, H3 trên ${num(b.audit.users)} hồ sơ</h2>
-        <div><label for="direction-protocol">Tập ứng viên mỗi hồ sơ</label><select id="direction-protocol">${protocolOptions(state.protocol)}</select></div>
-      </div>
-      <button class="btn btn-outline btn-small" id="direction-jump-case" type="button">Thử dự đoán từng hồ sơ ↓</button>
-      <div id="direction-cohort-results"></div>
-    </section>
-    <div class="section-heading"><h2>Thử dự đoán từng hồ sơ</h2></div>
+    `<div class="section-heading"><h2>Thử dự đoán từng hồ sơ</h2></div>
     <form id="experiment-form" class="panel experiment-controls">
       <fieldset>
         <legend>Hướng nghiên cứu</legend>
@@ -388,10 +380,17 @@ function experiment() {
       </details>
       <div class="experiment-submit">
         <div id="selected-models" class="selected-models" aria-live="polite"></div>
-        <button type="submit" class="btn" id="run-button" disabled>So sánh dự đoán</button>
+        <button type="submit" class="btn" id="run-button" disabled>Chạy so sánh</button>
       </div>
     </form>
-    <section id="case-output" aria-label="Kết quả dự đoán" aria-live="polite">${emptyCase()}</section>`;
+    <section id="case-output" aria-label="Kết quả dự đoán" aria-live="polite">${emptyCase()}</section>
+    <details class="disclosure panel direction-cohort" id="direction-cohort">
+      <summary>So sánh H1, H2, H3 trên ${num(b.audit.users)} hồ sơ</summary>
+      <div class="metrics-panel-head">
+        <div><label for="direction-protocol">Tập ứng viên mỗi hồ sơ</label><select id="direction-protocol">${protocolOptions(state.protocol)}</select></div>
+      </div>
+      <div id="direction-cohort-results"></div>
+    </details>${pageGuide("experiment")}`;
   $(".direction-tabs").addEventListener("click", (event) => {
     const button = event.target.closest("[data-group]");
     if (!button) return;
@@ -419,14 +418,15 @@ function experiment() {
     $("#protocol-note").textContent = b.protocols[state.protocol];
     $("#direction-protocol").value = state.protocol;
     invalidateCase();
-    compareDirections($("#direction-cohort-results"), state.protocol);
+    if ($("#direction-cohort").open) compareDirections($("#direction-cohort-results"), state.protocol);
   });
   $("#direction-protocol").onchange = (event) => {
     $("#experiment-protocol").value = event.target.value;
     $("#experiment-protocol").dispatchEvent(new Event("change"));
   };
-  compareDirections($("#direction-cohort-results"), state.protocol);
-  $("#direction-jump-case").onclick = () => $("#profile-search").focus();
+  $("#direction-cohort").ontoggle = (event) => {
+    if (event.currentTarget.open) compareDirections($("#direction-cohort-results"), state.protocol);
+  };
   $$("input[name=model]").forEach((el) =>
     el.addEventListener("change", () => {
       state.selected = $$("input[name=model]:checked").map((x) => x.value);
@@ -452,7 +452,7 @@ function updateRunButton() {
   const button = $("#run-button");
   if (!button) return;
   button.disabled = Boolean(state.caseRequest || state.profilesLoading || !state.profile || !state.selected.length);
-  button.textContent = state.caseRequest ? "Đang so sánh…" : "So sánh dự đoán";
+  button.textContent = state.caseRequest ? "Đang so sánh…" : "Chạy so sánh";
 }
 function invalidateCase() {
   state.caseRequest?.abort();
@@ -1325,14 +1325,30 @@ async function storefront() {
 }
 
 function render() {
-  if (!state.bootstrap) return;
   state.generation++;
   state.profileGeneration++;
   clearTimeout(searchTimer);
   state.caseRequest?.abort();
   state.caseRequest = null;
   const menuWasOpen = $("#sidebar").classList.contains("open");
-  const [route, direction] = (location.hash.slice(1) || "experiment").split("/");
+  const [route, direction] = location.hash.slice(1).split("/");
+  const workspace = $("#lab-workspace");
+  const wasInLab = !workspace.hidden;
+  const showLab = Boolean(route) && !route.startsWith("intro-");
+  workspace.hidden = !showLab;
+  $("#landing").hidden = showLab;
+  if (!showLab) {
+    setMenu(false);
+    const section = document.getElementById(route);
+    if (section) section.scrollIntoView();
+    else if (wasInLab) $("#landing-title").focus();
+    return;
+  }
+  if (!state.bootstrap) {
+    if (!wasInLab) $("#main").focus({ preventScroll: true });
+    init();
+    return;
+  }
   state.route = Object.hasOwn(routes, route) ? route : "overview";
   $("#view-title").textContent = routes[state.route];
   $("#main").classList.toggle("research-workspace", state.route !== "store");
@@ -1352,7 +1368,7 @@ function render() {
     details.open = true;
     $("summary", details).focus({ preventScroll: true });
     card.scrollIntoView();
-  } else if (menuWasOpen) {
+  } else if (menuWasOpen || !wasInLab || document.activeElement.closest("#landing")) {
     $("#main").focus({ preventScroll: true });
   }
 }
@@ -1418,7 +1434,10 @@ document.addEventListener("click", (e) => {
   }
 });
 window.addEventListener("hashchange", render);
+let initializing = false;
 async function init() {
+  if (initializing) return;
+  initializing = true;
   try {
     [state.bootstrap, state.study] = await Promise.all([
       api("/api/bootstrap"),
@@ -1429,7 +1448,8 @@ async function init() {
     render();
   } catch (err) {
     $("#main").innerHTML = errorBlock(err);
-    $("[data-action=retry]", $("#main")).onclick = init;
+  } finally {
+    initializing = false;
   }
 }
-init();
+render();

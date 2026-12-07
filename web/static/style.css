@@ -3920,3 +3920,20 @@ input::placeholder {
   line-height: 1.48;
   color: #435d71;
 }
+
+#main[data-view="experiment"] .direction-tabs button[aria-pressed="true"] {
+  border-color: #60b8ec;
+  box-shadow: inset 0 0 14px #64c9ff26, 0 0 14px #277bc744;
+}
+
+#run-button:not(:disabled) {
+  box-shadow: 0 0 18px #267ac847;
+}
+
+.direction-cohort > .metrics-panel-head {
+  margin-top: 16px;
+}
+
+.sidebar nav .intro-return {
+  color: var(--muted);
+}
