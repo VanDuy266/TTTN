@@ -192,18 +192,6 @@ button {
   color: #98a29c;
   margin-top: 20px;
 }
-.run-chip {
-  border: 1px solid var(--border);
-  padding: 7px 9px;
-  border-radius: 6px;
-  font-size: 8px;
-  color: var(--muted);
-}
-.run-chip code {
-  font-size: 9px;
-  color: var(--ink);
-  margin-left: 5px;
-}
 .shell {
   margin-left: var(--nav);
 }
@@ -2244,14 +2232,6 @@ select {
 .sidebar-bottom small {
   color: #8da1b4;
 }
-.sidebar .run-chip {
-  border-color: #294057;
-  background: #0b223a;
-  color: #9aafc1;
-}
-.sidebar .run-chip code {
-  color: #d9e2ea;
-}
 .panel-index,
 .model-family {
   color: #8a6d44;
@@ -3913,21 +3893,12 @@ input::placeholder {
 }
 
 .sidebar-bottom p,
-.sidebar-bottom small,
-.sidebar .run-chip {
+.sidebar-bottom small {
   color: var(--muted);
   font-size: .78rem;
 }
 
-.sidebar .run-chip {
-  background: var(--bg);
-  border-color: var(--border);
-}
 
-.sidebar .run-chip code {
-  color: var(--ink);
-  margin: 0;
-}
 
 .topbar .intro-return {
   margin-left: auto;
