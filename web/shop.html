@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tìm sản phẩm làm đẹp · DAD</title>
+  <link rel="stylesheet" href="/static/shop.css?v=__ASSET_VERSION__">
+  <script type="module" src="/static/shop.js?v=__ASSET_VERSION__"></script>
+</head>
+<body>
+  <header class="shop-header">
+    <div class="wrap top">
+      <a href="/" class="brand"><img src="/static/dad-logo-transparent.png" width="48" height="48" alt="DAD"></a>
+      <nav aria-label="Điều hướng">
+        <a href="/shop">Tìm sản phẩm</a>
+        <a href="/#results">Kết quả thực nghiệm</a>
+        <a href="#quan-ly" id="manage-link" hidden>Quản lý</a>
+        <a href="#gio-hang" id="cart-link" hidden>Giỏ hàng (0)</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <h1>Tìm sản phẩm làm đẹp</h1>
+      <p id="catalog-source">Chọn nhóm hàng hoặc tìm theo tên và mã sản phẩm.</p>
+      <form id="search" class="search">
+        <label>Tên hoặc mã sản phẩm<input id="query" type="search" maxlength="100" placeholder="Ví dụ son, kem dưỡng, mascara"></label>
+        <label>Nhóm sản phẩm<select id="category"><option value="">Tất cả nhóm</option></select></label>
+        <button>Tìm sản phẩm</button>
+      </form>
+    </section>
+    <section aria-labelledby="result-title">
+      <div class="results-top">
+        <div><h2 id="result-title">Danh mục sản phẩm</h2><p id="count" role="status"></p></div>
+        <button id="clear-related" class="secondary" type="button" hidden>Xóa bộ lọc liên quan</button>
+      </div>
+      <p id="catalog-error" class="alert" role="alert" hidden></p>
+      <div class="products" id="products" aria-busy="true"></div>
+      <button id="more" class="secondary more" type="button" hidden>Xem thêm sản phẩm</button>
+    </section>
+    <section class="panel" id="gio-hang" hidden>
+      <h2>Giỏ hàng</h2>
+      <div id="cart"></div>
+      <form id="order" hidden>
+        <label>Họ và tên<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label>
+        <label>Số điện thoại<input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[+]?[0-9]{9,15}" placeholder="Ví dụ 0912345678" required></label>
+        <p>Cửa hàng dùng tên và số điện thoại để liên hệ xác nhận đơn. Phí giao hàng và cách thanh toán sẽ được trao đổi khi xác nhận.</p>
+        <button>Gửi đơn chờ xác nhận</button>
+      </form>
+      <p id="order-status" role="status"></p>
+    </section>
+    <section class="panel" id="quan-ly" hidden>
+      <h2>Quản lý cửa hàng</h2>
+      <form id="login" class="row">
+        <label>Mã quản lý<input name="token" type="password" required autocomplete="current-password"></label>
+        <button>Mở quản lý</button>
+      </form>
+      <p id="admin-status" role="status"></p>
+      <div id="management" hidden>
+        <button id="logout" type="button" class="secondary">Thoát quản lý</button>
+        <h3>Thêm hoặc cập nhật sản phẩm</h3>
+        <form id="product-form">
+          <div class="fields">
+            <label>Mã sản phẩm<input name="item_id" pattern="[A-Za-z0-9_\-]{1,40}" required></label>
+            <label>Tên sản phẩm<input name="title" maxlength="180" required></label>
+            <label>Nhóm sản phẩm<input name="category" maxlength="60" required></label>
+            <label>Giá (đồng)<input name="price" type="number" min="1" max="100000000" required></label>
+            <label>Tồn kho có thể bán<input name="stock" type="number" min="0" max="100000" required></label>
+            <label>Đường dẫn ảnh HTTPS<input name="image" type="url" maxlength="500"></label>
+          </div>
+          <label class="check"><input name="active" type="checkbox" checked> Đang bán</label>
+          <div class="row"><button>Lưu sản phẩm</button><button id="new-product" type="button" class="secondary">Thêm sản phẩm mới</button></div>
+        </form>
+        <div id="inventory"></div>
+        <div class="row"><h3>Đơn hàng gần đây</h3><button id="refresh-orders" type="button" class="secondary">Làm mới đơn</button></div>
+        <div id="orders"></div>
+        <button id="more-orders" type="button" class="secondary" hidden>Xem thêm đơn</button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a href="/#store">Mở cửa hàng mô phỏng</a><a href="/#overview">Giới thiệu dự án DAD</a></footer>
+</body>
+</html>

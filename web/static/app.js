@@ -182,6 +182,7 @@ function overview() {
         <p>Khám phá ba hướng nghiên cứu, so sánh dự đoán trên cùng dữ liệu và chạy thử quy trình mua hàng.</p>
         <div class="hero-actions">
           <a href="#experiment" class="btn">Chạy thực nghiệm</a>
+          <a href="/shop" class="btn btn-outline">Tìm sản phẩm</a>
           <a href="#store" class="btn btn-outline">Cửa hàng thử</a>
         </div>
       </div>
@@ -744,6 +745,60 @@ function renderCase(data) {
   revealCounts($("#case-output"));
   renderBenchmark($("#case-benchmark"), data.protocol);
 }
+function evidencePanel() {
+  return `<section class="panel result-evidence" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">Mô hình làm được gì?</h2>
+    <p>Nhóm dùng lịch sử tương tác để xếp gợi ý và đối chiếu với sản phẩm thực tế của mỗi hồ sơ.</p>
+    <ol class="evidence-flow" aria-label="Sơ đồ luồng thực nghiệm">
+      <li><strong>Dữ liệu</strong><span>Lịch sử tương tác và thông tin sản phẩm</span></li>
+      <li><strong>H1 · H2 · H3</strong><span>H1 học thứ tự và thời gian. H2 xét quan hệ và nội dung. H3 thử phối hợp điểm.</span></li>
+      <li><strong>Top 10</strong><span>Kiểm tra sản phẩm thực tế có nằm trong 10 vị trí đầu.</span></li>
+    </ol>
+    <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
+    <div class="evidence-notes">
+      <div><h3>Dùng được vào đâu?</h3><p>Xếp danh sách ứng viên, xem thứ hạng từng sản phẩm và kiểm tra một ca tìm trúng hoặc chưa trúng để hiểu cách chấm.</p><a href="#experiment">Mở ví dụ thực nghiệm</a></div>
+      <div><h3>Ứng dụng cho khách mới</h3><p>Khách có thể tìm theo tên, nhóm hàng hoặc một món quan tâm. Mục món liên quan dùng nhóm hàng và từ trong tên sản phẩm. H3 theo hồ sơ nghiên cứu nằm ở cửa hàng thử.</p><a href="/shop">Mở danh mục sản phẩm</a></div>
+    </div>
+  </section>`;
+}
+
+async function loadEvidence(generation) {
+  const chart = $("#evidence-chart");
+  try {
+    const protocols = ["full_catalog", "sampled100"];
+    const datasets = await Promise.all(protocols.map(async (protocol) => {
+      const [comparison, metrics] = await Promise.all([getDirectionComparison(protocol), getMetrics(protocol, "all")]);
+      const reference = metrics.rows.find((row) => row.model === "content");
+      return { ...comparison, reference };
+    }));
+    if (generation !== state.generation || !chart.isConnected) return;
+    const maxRate = Math.max(...datasets.flatMap(({ directions, users, reference }) => [
+      reference.recall10, ...directions.map(({ hits }) => hits / users),
+    ]));
+    const scale = Math.min(1, Math.max(.1, Math.ceil(maxRate * 10) / 10));
+    chart.innerHTML = `<h3>Kết quả trên toàn bộ tập kiểm tra</h3>
+      <p>Cùng đánh giá trên ${num(datasets[0].users)} ca. Hai phạm vi có số ứng viên khác nhau. Các thanh dùng chung thang 0–${pct(scale)}.</p>
+      <div class="evidence-charts">${datasets.map((data, i) => {
+        const rows = [
+          ...data.directions.map(({ id, hits }) => ({ id: id.toUpperCase(), hits })),
+          { id: "Đối chứng nội dung", hits: data.reference.hits10 },
+        ];
+        return `<figure><figcaption>${i === 0 ? "Toàn bộ danh mục" : "100 ứng viên cố định"} · ${num(data.candidate_count)} món/ca</figcaption>
+          <ul>${rows.map(({ id, hits }) => `<li><div><span>${h(id)}</span><strong>${num(hits)}/${num(data.users)} · ${pct(hits / data.users)}</strong></div>
+          <span class="evidence-track" aria-hidden="true"><span style="width:${Math.min(100, 100 * hits / data.users / scale)}%"></span></span></li>`).join("")}</ul></figure>`;
+      }).join("")}</div>
+      <p><strong>Kết luận.</strong> ${datasets.every((data) => data.directions.find(({ id }) => id === "h3").hits === data.reference.hits10)
+        ? "H3 và đối chứng nội dung có cùng số ca tìm trúng ở cả hai phạm vi. Kết quả hiện tại chưa cho thấy việc kết hợp làm tăng tỷ lệ trúng Top 10."
+        : "Đọc riêng chênh lệch giữa H3 và đối chứng nội dung trong từng phạm vi. Tỷ lệ trúng Top 10 đo hiệu quả xếp hạng trên dữ liệu kiểm tra."}</p>`;
+  } catch (error) {
+    if (chart.isConnected) {
+      chart.innerHTML = errorBlock(error);
+      const retry = $("button", chart);
+      if (retry) retry.onclick = () => loadEvidence(generation);
+    }
+  }
+}
+
 async function results() {
   const generation = state.generation;
   $("#main").innerHTML =
@@ -751,7 +806,7 @@ async function results() {
       "Kết quả thực nghiệm",
       "Mỗi người dùng có một sản phẩm thực tế để đối chiếu. Dự đoán tìm trúng khi sản phẩm đó nằm trong 10 gợi ý đầu.",
     ) +
-    `${pageGuide("results")}<div class="result-controls"><div><label for="metrics-protocol">Phạm vi đánh giá</label><select id="metrics-protocol">${protocolOptions(state.protocol)}</select></div><div><label for="metrics-cohort">Nhóm sản phẩm thực tế</label><select id="metrics-cohort">${options(
+    `${evidencePanel()}${pageGuide("results")}<div class="result-controls"><div><label for="metrics-protocol">Phạm vi đánh giá</label><select id="metrics-protocol">${protocolOptions(state.protocol)}</select></div><div><label for="metrics-cohort">Nhóm sản phẩm thực tế</label><select id="metrics-cohort">${options(
       [
         ["all", "Tất cả người dùng"],
         ["warm", "Đã có trong tập huấn luyện"],
@@ -759,6 +814,7 @@ async function results() {
       ],
       state.cohort,
     )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét và kết quả</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
+  loadEvidence(generation);
   const update = async () => {
     const protocol = $("#metrics-protocol").value,
       cohort = $("#metrics-cohort").value;

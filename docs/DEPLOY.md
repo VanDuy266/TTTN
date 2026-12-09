@@ -45,3 +45,16 @@ python -m venv .venv
 Phục vụ sau reverse proxy TLS nếu public. Phần nghiên cứu đọc artifact đã ẩn danh. Cửa hàng thử ghi vào SQLite tạm riêng theo phiên và nhận CSV tồn kho mẫu. Đơn thử không có thanh toán, không kết nối hệ thống doanh nghiệp và sẽ mất khi dịch vụ khởi động lại. Chưa có endpoint huấn luyện, API sửa dữ liệu, thông tin thanh toán hoặc admin vận hành.
 
 Việc tạo dịch vụ trong tài khoản Render cần quyền tài khoản/Render API key hợp lệ. Không đưa credential vào repository hay chat. Không có URL Render được xác nhận chỉ từ cấu hình này.
+
+## Danh mục cho khách và nhận đơn thủ công
+
+`/shop` mở danh mục tham khảo Amazon All Beauty nếu chưa cấu hình cửa hàng. Chế độ này cho tìm theo tên, mã hoặc nhóm, xem ảnh và xem các món liên quan. Giá, tồn kho và đơn của **Cửa hàng thử** ở `/#store` thuộc phiên mô phỏng riêng.
+
+Để bật nhận đơn thật trên một instance, cấu hình hai biến môi trường cùng lúc:
+
+- `DAD_SHOP_DB` là đường dẫn tuyệt đối đến tệp SQLite trong thư mục lưu trữ **bền vững** đã được gắn, có quyền ghi và được sao lưu. Ví dụ `/var/data/dad-store.sqlite`. Khôi phục bản sao thử nghiệm trước khi dùng thật. Render Free không có ổ đĩa bền vững cho cách triển khai này.
+- `DAD_SHOP_ADMIN_TOKEN` là chuỗi bí mật ngẫu nhiên ít nhất 32 ký tự, tạo qua trình quản lý mật khẩu hoặc `openssl rand -hex 32`. Lưu trong phần biến môi trường bí mật của máy chủ. Chia sẻ trong kênh quản lý bí mật cho người trực đơn.
+
+Sau khi dịch vụ khởi động, vào `/shop#quan-ly`, nhập mã quản lý và tạo sản phẩm thật theo mã, tên, nhóm, giá, tồn có thể bán và ảnh HTTPS. Cửa hàng mới khởi tạo với danh mục trống. Đơn đặt thành công giữ kho ngay, nằm ở **Chờ xác nhận** và lưu qua lần khởi động lại nếu dùng đúng ổ đĩa bền vững. Khách cung cấp tên và số điện thoại để cửa hàng liên hệ. Người quản lý bấm **Xác nhận** sau khi liên hệ hoặc **Hủy và trả tồn kho** nếu không tiếp tục. Giao diện cho khách không thu tiền.
+
+Chỉ phục vụ qua HTTPS khi có khách thật. Tệp DB chứa họ tên và số điện thoại, cần giới hạn quyền đọc, bảo vệ bản sao lưu và áp dụng thời hạn lưu theo quy trình của cửa hàng. Chế độ SQLite này chạy một instance, dùng một người quản lý hoặc nhóm dùng chung mã vận hành. Kiểm tra thử một chu kỳ tạo đơn, khởi động lại, xác nhận và hủy hoàn kho trước khi mở cho khách.

@@ -9,6 +9,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from src.live_shop import LiveShop, router as live_shop_router
 from src.retail_web import StoreDemo, router as retail_router
 from src.study import evaluation_method, model_study
 
@@ -68,6 +69,7 @@ class ResearchLab:
 @asynccontextmanager
 async def lifespan(application):
     application.state.lab=ResearchLab()
+    application.state.live_shop = LiveShop(application.state.lab)
     application.state.store_demo = StoreDemo(application.state.lab, ROOT / "artifacts")
     try:
         yield
@@ -77,12 +79,15 @@ async def lifespan(application):
 app=FastAPI(title='DAD · Thực nghiệm hệ thống gợi ý',version='3.0',lifespan=lifespan,docs_url='/api/docs',redoc_url=None)
 app.add_middleware(GZipMiddleware,minimum_size=1000)
 app.include_router(retail_router)
+app.include_router(live_shop_router)
 app.mount('/static',StaticFiles(directory=ROOT/'web/static'),name='static')
 
 @app.middleware('http')
 async def response_headers(request,call_next):
     response=await call_next(request)
     response.headers['X-Content-Type-Options']='nosniff'
+    if request.url.path.startswith('/api/shop'):
+        response.headers['Cache-Control'] = 'no-store'
     if request.url.path.startswith('/static/'):
         response.headers['Cache-Control']='public, max-age=86400'
     return response
@@ -97,6 +102,16 @@ def index():
     version=hashlib.sha256(assets).hexdigest()[:12]
     page=(ROOT/'web/index.html').read_text().replace('__ASSET_VERSION__',version)
     return HTMLResponse(page,headers={'Cache-Control':'no-cache'})
+
+@app.get('/shop', response_class=HTMLResponse)
+def customer_shop():
+    static = ROOT / 'web/static'
+    version = hashlib.sha256(b''.join(
+        (static / name).read_bytes() for name in ('shop.js', 'shop.css')
+    )).hexdigest()[:12]
+    page = (ROOT / 'web/shop.html').read_text().replace('__ASSET_VERSION__', version)
+    return HTMLResponse(page, headers={'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer'})
+
 
 @app.get('/healthz')
 def health(request:Request):return {'status':'ok','run_id':lab(request).manifest['run_id']}
