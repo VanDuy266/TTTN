@@ -1245,8 +1245,9 @@ input::placeholder {
   font-size: 11px;
   font-weight: 550;
 }
-.inline-link:hover {
-  text-decoration: underline;
+.inline-link:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: none;
 }
 .study-strip {
   display: flex;
@@ -4266,6 +4267,21 @@ input::placeholder {
 
 .result-evidence {
   margin-bottom: 22px;
+  border-top: 3px solid var(--led-teal);
+  box-shadow: 0 4px 24px var(--led-glow);
+}
+.result-evidence a {
+  display: inline-flex;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+.result-evidence a:is(:hover, :focus-visible) {
+  border-color: var(--led-teal);
+  box-shadow: 0 0 12px var(--led-glow);
 }
 .evidence-flow,
 .evidence-charts,
@@ -4332,7 +4348,11 @@ input::placeholder {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), var(--led-teal));
+}
+.evidence-charts li:nth-child(3) .evidence-track > span {
+  background: linear-gradient(90deg, var(--led-teal), var(--led-gold));
+  box-shadow: 0 0 8px var(--led-glow);
 }
 @media (max-width: 680px) {
   .evidence-flow,.evidence-charts,.evidence-notes {
@@ -4343,3 +4363,5 @@ input::placeholder {
     inset: auto auto -16px 14px;
   }
 }
+
+#main a { text-decoration: none }

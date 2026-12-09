@@ -45,11 +45,14 @@
 
 .landing-nav nav a {
   color: var(--muted);
+  padding: 4px 7px;
+  border-radius: 6px;
 }
 
-.landing-nav nav a:hover {
+.landing-nav nav a:is(:hover, :focus-visible) {
   color: var(--accent);
-  text-decoration: underline;
+  background: var(--led-glow);
+  text-decoration: none;
 }
 
 .landing-brand {
@@ -118,7 +121,7 @@
 
 .landing-products a:hover {
   border-color: var(--accent);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .landing-products img {
@@ -381,3 +384,5 @@
 @keyframes product-appear {
   from { translate: 0 10px; }
 }
+
+.landing a { text-decoration: none }

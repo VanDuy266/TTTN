@@ -216,6 +216,10 @@ def products(request: Request, q: str = Query("", max_length=100), category: str
         seed_tokens = set(search_key(seed["title"]).split())
         candidates = [p for p in candidates if p["item_id"] != related and p["category"] == seed["category"]]
         candidates.sort(key=lambda p: (-len(seed_tokens.intersection(search_key(p["title"]).split())), p["item_id"]))
+    elif store.path is None and not search and not category:
+        candidates.sort(key=lambda p: (
+            not p["image"].startswith("/static/products/"), p["category"] == "Chưa phân nhóm", p["item_id"],
+        ))
     return {"items": candidates[offset:offset + 24], "total": len(candidates), "categories": categories,
             "ordering": store.path is not None, "related": related}
 

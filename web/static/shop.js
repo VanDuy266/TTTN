@@ -5,6 +5,15 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => (
 const amount = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 const number = new Intl.NumberFormat("vi-VN");
 const products = $("#products");
+const theme = $("#shop-theme");
+const page = document.documentElement;
+theme.setAttribute("aria-pressed", String(page.dataset.theme === "dark"));
+theme.onclick = () => {
+  const dark = page.dataset.theme !== "dark";
+  page.dataset.theme = dark ? "dark" : "light";
+  theme.setAttribute("aria-pressed", String(dark));
+  try { localStorage.setItem("dad-theme", page.dataset.theme); } catch {}
+};
 const category = $("#category");
 const cart = new Map();
 let list = new Map();
@@ -59,6 +68,7 @@ async function load(append = false) {
     const response = await api(`/products?${new URLSearchParams({ ...selected, offset: append ? offset : 0 })}`);
     if (current !== generation) return;
     ordering = response.ordering;
+    $(".intro-photos").hidden = ordering;
     $("#catalog-source").textContent = ordering
       ? "Tìm món phù hợp, thêm vào giỏ và gửi đơn để cửa hàng liên hệ xác nhận."
       : "Danh mục tham khảo từ Amazon All Beauty. Bạn có thể tìm và xem sản phẩm liên quan.";
