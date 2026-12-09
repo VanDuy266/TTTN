@@ -777,7 +777,7 @@ async function loadEvidence(generation) {
     ]));
     const scale = Math.min(1, Math.max(.1, Math.ceil(maxRate * 10) / 10));
     chart.innerHTML = `<h3>Kết quả trên toàn bộ tập kiểm tra</h3>
-      <p>Cùng đánh giá trên ${num(datasets[0].users)} ca. Hai phạm vi có số ứng viên khác nhau. Các thanh dùng chung thang 0–${pct(scale)}.</p>
+      <p>Cùng đánh giá trên ${num(datasets[0].users)} ca. H1 và H2 dùng mô hình đại diện của từng hướng. Hai phạm vi có số ứng viên khác nhau. Các thanh dùng chung thang 0–${pct(scale)}.</p>
       <div class="evidence-charts">${datasets.map((data, i) => {
         const rows = [
           ...data.directions.map(({ id, hits }) => ({ id: id.toUpperCase(), hits })),

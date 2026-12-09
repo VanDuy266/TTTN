@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import unicodedata
 from typing import Annotated, Literal
@@ -201,7 +202,11 @@ def products(request: Request, q: str = Query("", max_length=100), category: str
         matches = []
         for p in candidates:
             key = search_key(f'{p["title"]} {p["category"]} {p["item_id"]}')
-            if all(token in key for token in search) or any(term in key for term in translations):
+            direct = (
+                set(search).issubset(re.findall(r"\w+", key))
+                if translations else all(token in key for token in search)
+            )
+            if direct or any(term in key for term in translations):
                 matches.append(p)
         candidates = matches
     if related:
