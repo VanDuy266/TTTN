@@ -263,10 +263,18 @@ async function renderDirectionPreview() {
           <span><b>${num(data.users - hits)}/${num(data.users)}</b> chưa tìm trúng</span>
         </li>`).join("")}
       </ul>
+      ${!hit && protocol === "full_catalog" ? '<p>Hướng này vẫn xếp hạng sản phẩm, nhưng chưa có ca nào trúng Top 10 trên toàn bộ danh mục.</p>' : ""}
       <div class="hero-actions">
-        ${hit ? '<button type="button" class="btn" data-example="hit">Xem ví dụ tìm trúng</button>' : '<span>Chưa có ví dụ tìm trúng trong phạm vi này.</span>'}
+        ${!hit && protocol === "full_catalog" ? '<button type="button" class="btn" data-try-sampled>Thử với 100 ứng viên</button>' : ""}
+        ${hit ? '<button type="button" class="btn" data-example="hit">Xem ví dụ tìm trúng</button>' : ""}
         ${miss ? '<button type="button" class="btn btn-outline" data-example="miss">Xem ví dụ chưa tìm trúng</button>' : ""}
       </div>`;
+    $("[data-try-sampled]", container)?.addEventListener("click", () => {
+      const scope = $("#experiment-protocol");
+      scope.value = "sampled100";
+      scope.dispatchEvent(new Event("change"));
+      scope.focus();
+    });
     $$("[data-example]", container).forEach((button) => {
       button.onclick = () => {
         const found = button.dataset.example === "hit";
@@ -1065,11 +1073,25 @@ const shop = {
   pending: false,
 };
 const storeRoutes = {
-  "popularity-control-v1": "Độ phổ biến · nhóm đối chứng",
-  "popularity-fallback-v1": "Độ phổ biến · khách mới",
-  "content-onboarding-v1": "Gợi ý theo sản phẩm quan tâm",
-  "validated-ranking-v1": "Gợi ý bằng H3 theo hồ sơ",
+  "popularity-control-v1": {
+    label: "Độ phổ biến · nhóm đối chứng",
+    note: "Nhóm A/B đối chứng xếp gợi ý theo độ phổ biến.",
+  },
+  "popularity-fallback-v1": {
+    label: "Độ phổ biến · khách mới",
+    note: "Cửa hàng ưu tiên các món phổ biến cho khách mới.",
+  },
+  "content-onboarding-v1": {
+    label: "Gợi ý theo sản phẩm quan tâm",
+    note: "Cửa hàng ưu tiên các món có nội dung gần với món bạn chọn.",
+  },
+  "validated-ranking-v1": {
+    label: "Gợi ý bằng H3 theo hồ sơ",
+    note: "Cửa hàng dùng điểm H3 theo hồ sơ và giảm ưu tiên các món quá giống nhau.",
+  },
 };
+const storeSearchKey = (text) => text.normalize("NFD").replace(/\p{M}/gu, "")
+  .toLowerCase().replace(/đ/g, "d").trim();
 const shopMoney = (value) => new Intl.NumberFormat("vi-VN", {
   style: "currency", currency: "VND",
 }).format(value);
@@ -1079,7 +1101,7 @@ const storePost = (path, data) => api(`/api/store/${path}`, {
   body: JSON.stringify(data),
 });
 
-async function storefront() {
+async function storefront(inventoryNotice = "") {
   $("#main").innerHTML = `
     <div class="store-heading">
       ${heading("Cửa hàng thử", "Sản phẩm từ Amazon All Beauty. Chọn sản phẩm gợi ý, thêm vào giỏ rồi đặt thử để xem tồn kho thay đổi.")}
@@ -1124,6 +1146,7 @@ async function storefront() {
             </details>
             <button class="btn btn-outline" type="button" id="store-cart-link">Giỏ hàng</button>
           </div>
+          <p id="store-selection-status" class="store-result-note" role="status" hidden></p>
           <div id="store-recommendations"><p>Chọn một danh mục để xem sản phẩm gợi ý.</p></div>
         </section>
         <section class="panel store-section store-cart-panel" aria-labelledby="store-cart-title">
@@ -1140,6 +1163,7 @@ async function storefront() {
       <section class="panel store-section" aria-labelledby="store-ops-title">
         <h2 id="store-ops-title" tabindex="-1">Đơn thử và tồn kho</h2>
         <p>Đơn hàng, giá và tồn kho là dữ liệu mô phỏng trong phiên này.</p>
+        <p id="store-settings-status" class="store-result-note" role="status" ${inventoryNotice ? "" : "hidden"}>${h(inventoryNotice)}</p>
         <div id="store-operations">${loading()}</div>
         <details class="disclosure">
           <summary>Cài đặt nâng cao</summary>
@@ -1172,6 +1196,7 @@ async function storefront() {
 
     const find = (selector) => $(selector, root);
     const fail = (error) => {
+      if (!root.isConnected) return;
       const alert = find(".store-product-dialog[open] [role=alert]") || find("#store-error");
       alert.hidden = false;
       alert.textContent = error.message;
@@ -1184,7 +1209,7 @@ async function storefront() {
       const buttons = $$("button", root).filter((button) => !button.disabled && !button.hidden);
       buttons.forEach((button) => { button.disabled = true; });
       try {
-        await job();
+        return await job();
       } catch (error) {
         fail(error);
       } finally {
@@ -1259,50 +1284,75 @@ async function storefront() {
       item_id: id, event, request_id: current.request_id,
     });
     const selectGroup = find("#store-group");
+    const selectProfile = find("#store-profile");
+    const selectionStatus = find("#store-selection-status");
+    let shownSelection = null;
     const seedInput = find("#store-seed-search");
     const seedSelect = find("#store-seed");
+    const selection = () => ({
+      profile: selectProfile.value, group: selectGroup.value, seed: seedSelect.value,
+    });
+    const updateSelectionStatus = () => {
+      const pending = shownSelection && Object.entries(selection()).some(([key, value]) => shownSelection[key] !== value);
+      selectionStatus.hidden = !pending;
+      selectionStatus.textContent = pending ? "Bấm Xem gợi ý để áp dụng lựa chọn mới." : "";
+    };
+    selectProfile.onchange = seedSelect.onchange = updateSelectionStatus;
     seedInput.oninput = () => {
-      const query = seedInput.value.trim().toLowerCase();
+      const query = storeSearchKey(seedInput.value);
       const products = config.seeds.filter(({ title, item_id }) =>
-        title.toLowerCase().includes(query) || item_id.toLowerCase().includes(query));
+        storeSearchKey(title).includes(query) || storeSearchKey(item_id).includes(query));
       seedSelect.innerHTML = options([
         ["", products.length ? "Chưa chọn sản phẩm" : "Không tìm thấy sản phẩm"],
         ...products.map(({ item_id, title }) => [item_id, title]),
       ], seedSelect.value);
+      updateSelectionStatus();
     };
     const categoryButtons = $$("[data-store-category]", root);
     const syncCategories = () => categoryButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.storeCategory === selectGroup.value));
     });
-    selectGroup.onchange = syncCategories;
+    selectGroup.onchange = () => {
+      syncCategories();
+      updateSelectionStatus();
+    };
     categoryButtons.forEach((button) => {
       button.onclick = () => {
         selectGroup.value = button.dataset.storeCategory;
-        syncCategories();
+        selectGroup.onchange();
         find("#store-recommend").requestSubmit();
       };
     });
     const showRecommendations = (focusResults) => act(async () => {
-      const response = await storePost("recommendations", {
-        profile: find("#store-profile").value, group: selectGroup.value,
-        seed: find("#store-seed").value, cart_ids: [...shop.cart.keys()],
-      });
+      const submitted = selection();
+      const seedTitle = submitted.seed ? seedSelect.selectedOptions[0]?.textContent : "";
+      const response = await storePost("recommendations", { ...submitted, cart_ids: [...shop.cart.keys()] });
       if (!root.isConnected) return;
       current = response;
+      const route = storeRoutes[current.route];
+      shownSelection = submitted;
+      updateSelectionStatus();
+      const context = [
+        submitted.profile,
+        submitted.group === "Tất cả" ? "Tất cả danh mục" : submitted.group,
+        current.route === "content-onboarding-v1" ? seedTitle : "",
+      ].filter(Boolean).join(" · ");
       find("#store-recommendations").innerHTML = `
         <div class="store-results-head">
           <h3 tabindex="-1">${num(current.items.length)} sản phẩm</h3>
-          <p class="store-route">${h(storeRoutes[current.route])}</p>
+          <p class="store-route">${h(route.label)}</p>
         </div>
-        ${current.items.length ? `<div class="store-products">${current.items.map((item) => `<article>
+        <p class="store-result-note"><strong>${h(context)}</strong><br>${h(route.note)}</p>
+        ${current.items.length ? `<p class="store-result-note">Tối đa 9 món đang bán và còn hàng. Món có trong lịch sử, giỏ hàng hoặc được chọn làm sản phẩm quan tâm sẽ được bỏ qua.</p>
+        <div class="store-products">${current.items.map((item, index) => `<article>
           <button type="button" class="store-product-image" data-detail="${h(item.item_id)}" aria-label="Xem chi tiết ${h(item.title)}" aria-haspopup="dialog">${productPhoto(item)}</button>
           <div class="store-product-copy">
-            <small class="store-product-category">${h(item.group)}</small>
+            <small class="store-product-category">Hạng ${num(index + 1)} · ${h(item.group)}</small>
             <h3 title="${h(item.title)}">${h(item.title)}</h3>
             <p class="store-product-meta"><strong>${shopMoney(item.price)}</strong><span>Còn ${num(item.stock)}</span></p>
             <button type="button" class="btn btn-small" data-add="${h(item.item_id)}">Thêm vào giỏ</button>
           </div>
-        </article>`).join("")}</div>` : "<p>Không có sản phẩm còn hàng với lựa chọn này.</p>"}`;
+        </article>`).join("")}</div>` : "<p>Không có món đủ điều kiện. Thử chọn nhóm sản phẩm khác hoặc bỏ sản phẩm quan tâm.</p>"}`;
       if (focusResults) find(".store-results-head h3").focus();
       refreshAfterChange();
     });
@@ -1384,6 +1434,8 @@ async function storefront() {
         shop.cart.clear();
         shop.checkoutKey = null;
         current = null;
+        shownSelection = null;
+        updateSelectionStatus();
         cartView();
         find("#store-order").textContent = `Đã tạo đơn thử ${order.id}. Số lượng đã đặt được trừ khỏi kho.`;
         find("#store-announcement").textContent = find("#store-order").textContent;
@@ -1401,22 +1453,27 @@ async function storefront() {
       event.preventDefault();
       act(async () => {
         const { enabled } = await storePost("experiment", { enabled: find("#store-ab").checked });
-        find("#store-order").textContent = enabled ? "Đã bật phân nhóm A/B." : "Đã tắt phân nhóm A/B.";
+        const status = find("#store-settings-status");
+        status.hidden = false;
+        status.textContent = enabled
+          ? "Đã bật phân nhóm A/B cho lượt gợi ý tiếp theo."
+          : "Đã tắt phân nhóm A/B cho lượt gợi ý tiếp theo.";
       });
     };
-    find("#store-inventory").onsubmit = (event) => {
+    find("#store-inventory").onsubmit = async (event) => {
       event.preventDefault();
-      act(async () => {
+      const result = await act(async () => {
         const file = find("#store-csv").files[0];
         if (file.size > 250_000) throw Error("Tệp vượt giới hạn 250 KB.");
-        const { imported } = await storePost("inventory", { csv: await file.text() });
+        const result = await storePost("inventory", { csv: await file.text() });
         shop.cart.clear();
         shop.checkoutKey = null;
-        if (!root.isConnected) return;
-        await storefront();
-        const status = $("#store-order");
-        if (status) status.textContent = `Đã nhập tồn kho cho ${num(imported)} mã sản phẩm.`;
+        return result;
       });
+      if (result && root.isConnected) {
+        await storefront(`Đã nhập tồn kho cho ${num(result.imported)} mã sản phẩm và làm mới gợi ý.`);
+        $("#store-ops-title")?.focus();
+      }
     };
     cartView();
     if (!shop.pending) await showRecommendations(false);

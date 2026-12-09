@@ -3054,6 +3054,16 @@ input::placeholder {
   margin-bottom: 10px;
 }
 
+.store-result-note {
+  color: var(--muted);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.store-result-note strong {
+  color: var(--ink);
+}
+
 .store-results-head h3,
 .store-results-head p {
   margin: 0;
