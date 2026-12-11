@@ -86,7 +86,13 @@ def main():
             page.locator(f'a[data-nav={route}]').click()
             page.locator(selector).first.wait_for()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if route == 'method':
+                expect(page.locator('#model-diagrams .model-diagram')).to_have_count(3)
             if route == 'results':
+                expect(page.locator('#result-snapshot')).to_contain_text('22/646')
+                expect(page.locator('#result-snapshot')).to_contain_text('165/646')
+                page.locator('.result-jump').get_by_role('button', name='Ảnh dự đoán').click()
+                expect(page.locator('#evidence-case-title')).to_be_in_viewport()
                 evidence = page.locator('#evidence-case-body')
                 h3 = evidence.locator('[data-case-result=h3]')
                 expect(h3.locator('.target-position')).to_have_text('6')

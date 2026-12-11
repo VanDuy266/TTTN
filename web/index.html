@@ -82,7 +82,7 @@
           </figure>
         </section>
         <nav class="landing-proof" aria-label="Mở kết quả đã thực hiện">
-          <a href="#method/h1"><strong>Mô hình H1–H3</strong><span>Đầu vào → xử lý → kết quả</span></a>
+          <a href="#method/models"><strong>Sơ đồ H1–H3</strong><span>Đầu vào → xử lý → kết quả</span></a>
           <a href="#results/prediction"><strong>Bảng dự đoán thực tế</strong><span>Ảnh sản phẩm và thứ hạng</span></a>
           <a href="#method/training"><strong>Nhật ký huấn luyện</strong><span>Điểm và sai số đã lưu theo từng vòng</span></a>
           <a href="#results/trained"><strong>Dự án đã huấn luyện</strong><span>Biểu đồ từ kết quả đã lưu</span></a>
@@ -222,17 +222,22 @@
         <h3 id="trained-title">Dự án đã huấn luyện</h3>
         <p>Mã lần chạy <strong>__TRAINING_RUN_ID__</strong> · Bảng kết quả đã lưu của dự án</p>
         <div class="interactive-charts">
-          <section class="live-chart" aria-labelledby="trained-recall-title">
+          <section id="trained-recall-panel" class="live-chart" aria-labelledby="trained-recall-title">
             <h4 id="trained-recall-title">Tìm trúng Top 10</h4>
             <div id="trained-recall-chart"></div>
             <a href="/api/export/metrics.csv">CSV kết quả</a>
           </section>
-          <section class="live-chart" aria-labelledby="trained-training-title">
+          <section id="trained-training-panel" class="live-chart" aria-labelledby="trained-training-title">
             <h4 id="trained-training-title">Nhật ký huấn luyện</h4>
             <div id="trained-training-chart"></div>
             <a href="/api/export/training.csv">CSV từng vòng</a>
           </section>
         </div>
+        <section id="h3-configuration" class="live-chart" aria-labelledby="h3-configuration-title">
+          <h4 id="h3-configuration-title">Trọng số H3 được chọn</h4>
+          <div id="h3-weight-summary"></div>
+          <button id="open-h3-journal" class="btn btn-outline" type="button">Xem các cấu hình H3 đã thử</button>
+        </section>
         <details class="disclosure">
           <summary>Xem bảng số liệu của hai biểu đồ</summary>
           <h4>Kết quả kiểm tra H1–H3 và đối chứng</h4>

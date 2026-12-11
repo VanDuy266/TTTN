@@ -767,11 +767,65 @@ function renderCase(data) {
   revealCounts($("#case-output"));
   renderBenchmark($("#case-benchmark"), data.protocol);
 }
+function resultNavigation() {
+  return `<nav class="result-jump" aria-label="Mục kết quả">
+    <button type="button" data-section="prediction-evidence">Ảnh dự đoán</button>
+    <button type="button" data-section="trained-recall-panel">Biểu đồ Top 10</button>
+    <button type="button" data-section="trained-training-panel">Huấn luyện</button>
+    <button type="button" data-section="h3-configuration">Trọng số H3</button>
+    <a href="#method/models">Sơ đồ mô hình</a>
+  </nav>`;
+}
+
+function focusSection(section) {
+  const title = $("h2, h3, h4", section);
+  if (title) {
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
+  section.scrollIntoView({ block: "start" });
+}
+
+async function bindResultSummary(host) {
+  host.innerHTML = loading("Đang tải kết quả H3…");
+  try {
+    const [full, sample] = await Promise.all([getMetrics(), getMetrics("sampled100")]);
+    if (!host.isConnected) return;
+    const scopes = [full, sample].map(({ rows }) => ({
+      h3: rows.find(({ model }) => model === "h3"), baseline: rows.find(({ model }) => model === "content"),
+    }));
+    const tied = scopes.every(({ h3, baseline }) => h3.hits10 === baseline.hits10 && h3.users === baseline.users);
+    host.innerHTML = `<dl class="result-snapshot">${scopes.map(({ h3, baseline }, i) => `
+      <div><dt>${i === 0 ? "Toàn bộ danh mục" : "100 ứng viên cố định"}</dt>
+        <dd><strong>${num(h3.hits10)}/${num(h3.users)}</strong><span>${pct(h3.recall10)}</span></dd>
+        <dd>Đối chứng nội dung · ${num(baseline.hits10)}/${num(baseline.users)} ca trúng</dd></div>
+    `).join("")}</dl>
+    ${tied ? '<p class="result-tie">H3 và đối chứng nội dung có cùng số ca trúng Top 10 ở cả hai phạm vi.</p>' : ""}`;
+  } catch (error) {
+    if (host.isConnected) {
+      host.innerHTML = errorBlock(error, "retry-result-summary");
+      $("button", host)?.addEventListener("click", () => bindResultSummary(host));
+    }
+  }
+}
+
+function h3WeightSummary(host) {
+  const weights = state.bootstrap.audit.h3_weights;
+  const parts = [["h1", "H1"], ["h2", "H2 kết hợp"], ["popularity", "Độ phổ biến"]];
+  host.innerHTML = `
+    <div class="h3-weight-track" aria-hidden="true">${parts.map(([id]) =>
+      `<span class="weight-${id}" style="width:${weights[id] * 100}%"></span>`).join("")}</div>
+    <dl class="h3-weight-values">${parts.map(([id,label]) =>
+      `<div><dt>${label}</dt><dd>${num(weights[id] * 100)}%</dd></div>`).join("")}</dl>`;
+}
+
 function evidencePanel() {
   return `<section class="panel result-evidence" aria-labelledby="evidence-title">
     <dad-energy class="energy-banner" aria-hidden="true"></dad-energy>
-    <h2 id="evidence-title">Ảnh và kết quả thực nghiệm</h2>
-    <section class="evidence-case" aria-labelledby="evidence-case-title">
+    <h2 id="evidence-title">Kết quả H3 trên tập kiểm tra</h2>
+    <div id="result-snapshot" aria-live="polite"></div>
+    ${resultNavigation()}
+    <section id="prediction-evidence" class="evidence-case" aria-labelledby="evidence-case-title">
       <div class="evidence-case-head">
         <h3 id="evidence-case-title">Bảng dự đoán bằng ảnh</h3>
         <div class="evidence-case-controls">
@@ -833,7 +887,7 @@ function bindEvidenceCase() {
         ${data.fallback ? '<p class="evidence-case-note">Hồ sơ chưa có lịch sử. Ba hướng dùng chung điểm độ phổ biến cho ca này.</p>' : ""}
         <div class="evidence-models">${prediction.map(({ direction, result }) => {
           const outsideLearned = !result.target_in_learned_output && !result.uses_fallback;
-          return `<article class="evidence-model" data-case-result="${h(direction.id)}">
+          return `<article class="evidence-model" data-case-result="${h(direction.id)}" data-hit="${result.hit10}">
             <header><strong>${h(direction.id.toUpperCase())}</strong><span>Gợi ý số 1</span></header>
             <figure class="evidence-leader">
               ${inspectProductPhoto(result.top10[0])}
@@ -937,7 +991,7 @@ function renderBars(host, rows, max, selectedIndex = 0) {
 function bindRecallChart(host) {
   host.innerHTML = `<label>Phạm vi<select aria-label="Phạm vi biểu đồ Top 10">
     <option value="full_catalog">Toàn bộ danh mục</option><option value="sampled100">100 ứng viên</option>
-    </select></label><div class="live-recall-body"></div>`;
+    </select></label><p class="live-chart-scale"></p><div class="live-recall-body"></div>`;
   const scope = $("select", host);
   const body = $(".live-recall-body", host);
   let version = 0;
@@ -945,6 +999,7 @@ function bindRecallChart(host) {
     const current = ++version;
     const protocol = scope.value;
     body.innerHTML = loading("Đang tải số liệu…");
+    $(".live-chart-scale", host).textContent = "";
     try {
       const [directions, metrics] = await Promise.all([getDirectionComparison(protocol), getMetrics(protocol)]);
       if (!host.isConnected || current !== version) return;
@@ -953,10 +1008,12 @@ function bindRecallChart(host) {
         ...directions.directions.map(({ id, hits, recall }) => ({ label: id.toUpperCase(), hits, recall })),
         { label: "Đối chứng", hits: content.hits10, recall: content.recall10 },
       ];
+      const scale = Math.ceil(Math.max(.1, ...rows.map((row) => row.recall)) * 10) / 10;
+      $(".live-chart-scale", host).textContent = `Thang 0–${num(scale * 100)}%`;
       renderBars(body, rows.map(({ label, hits, recall }) => ({
         label, value: recall, valueLabel: pct(recall),
         detail: `${label} · ${num(hits)}/${num(directions.users)} ca trúng · ${pct(recall)}`,
-      })), 1, 2);
+      })), scale, 2);
     } catch (error) {
       if (!host.isConnected || current !== version) return;
       body.innerHTML = errorBlock(error, "retry-recall-chart");
@@ -1027,6 +1084,7 @@ async function bindTrainingChart(host) {
           `<button class="live-point" type="button" style="--x:${x}%;--y:${y}%" aria-pressed="false"
             aria-label="Vòng ${num(rows[index].epoch)} · ${decimal(rows[index][key])}" title="Vòng ${num(rows[index].epoch)} · ${decimal(rows[index][key])}"></button>`
         ).join("")}</dad-training-plot>
+        <div class="live-chart-ticks" aria-hidden="true"><span>Vòng ${num(rows[0].epoch)}</span><span>Vòng ${num(rows.at(-1).epoch)}</span></div>
         <label class="live-epoch-picker">Chọn vòng<input type="range" min="0" max="${rows.length - 1}" value="0"></label>
         <p class="live-chart-value" aria-live="polite"></p>`;
       const plot = $("dad-training-plot", body);
@@ -1073,15 +1131,34 @@ async function results() {
       state.cohort,
     )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét và kết quả</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
   bindEvidenceCase();
+  bindResultSummary($("#result-snapshot"));
+  $(".result-jump").onclick = (event) => {
+    const jump = event.target.closest("[data-section]");
+    if (jump) focusSection(document.getElementById(jump.dataset.section));
+  };
   $("#trained-evidence-slot").replaceWith($("#trained-evidence-template").content.cloneNode(true));
   bindRecallChart($("#trained-recall-chart"));
   bindTrainingChart($("#trained-training-chart"));
+  h3WeightSummary($("#h3-weight-summary"));
   const journal = $("#trained-journal");
-  journal.ontoggle = () => {
-    if (!journal.open) return;
-    journal.ontoggle = null;
-    loadTrainingJournal();
+  $("#open-h3-journal").onclick = async () => {
+    journal.open = true;
+    await loadJournal();
+    if (!journal.isConnected) return;
+    const picker = $("#training-model");
+    if (!picker.disabled) {
+      picker.value = "h3";
+      picker.onchange();
+    }
+    $("summary", journal).focus({ preventScroll: true });
+    journal.scrollIntoView({ block: "start" });
   };
+  let journalRequest;
+  const loadJournal = () => {
+    if (!journalRequest) journalRequest = loadTrainingJournal();
+    return journalRequest;
+  };
+  journal.ontoggle = () => { if (journal.open) loadJournal(); };
   const update = async () => {
     const protocol = $("#metrics-protocol").value,
       cohort = $("#metrics-cohort").value;
@@ -1262,6 +1339,31 @@ async function discussion() {
       $("#discussion-evidence").innerHTML = errorBlock(err);
   }
 }
+function modelDiagrams() {
+  const diagrams = [
+    { id: "h1", title: "Tuần tự và thời gian", steps: [
+      ["Chuỗi tương tác"], ["M1 · GRU4Rec", "M2 · Khoảng cách thời gian", "M3 · Suy giảm theo thời gian"], ["Điểm từng sản phẩm"],
+    ] },
+    { id: "h2", title: "Đồ thị và nội dung", steps: [
+      ["Đồ thị tương tác", "Tiêu đề sản phẩm"], ["LightGCN · 2 tầng", "TF-IDF → SVD"], ["Điểm tương tác"],
+    ] },
+    { id: "h3", title: "Kết hợp điểm dự đoán", steps: [
+      ["H1", "H2 kết hợp", "Độ phổ biến"], ["Chuẩn hóa thứ hạng", "Cộng theo trọng số"], ["Danh sách Top 10"],
+    ] },
+  ];
+  return `<section id="model-diagrams" class="panel model-diagrams" aria-labelledby="model-diagram-title">
+    <h2 id="model-diagram-title">Sơ đồ H1–H3</h2>
+    <div class="model-diagram-grid">${diagrams.map(({ id, title, steps }) => `
+      <figure class="model-diagram" data-model="${id}">
+        <figcaption><strong>${id.toUpperCase()}</strong> ${title}</figcaption>
+        <ol aria-label="Luồng dữ liệu của ${id.toUpperCase()}">${steps.map((step) =>
+          `<li>${step.map((label) => `<span>${label}</span>`).join("")}</li>`).join("")}</ol>
+        <a href="#method/${id}">Mở cấu trúc ${id.toUpperCase()}</a>
+      </figure>
+    `).join("")}</div>
+  </section>`;
+}
+
 async function methodology() {
   const b = state.bootstrap,
     a = b.audit,
@@ -1274,6 +1376,7 @@ async function methodology() {
       "Đầu vào, cách xử lý, đầu ra và kết quả hiện có của ba hướng.",
     ) +
     `
+  ${modelDiagrams()}
   ${pageGuide("method")}
   <section class="panel research-method"><h2>Quy trình thực nghiệm và vận hành</h2>
     <ol class="research-workflow">${study.evaluation.workflow.map(({ title, description }) => `<li><h3>${h(title)}</h3><p>${h(description)}</p></li>`).join("")}</ol>
@@ -1920,13 +2023,12 @@ function render() {
     details.open = true;
     $("summary", details).focus({ preventScroll: true });
     card.scrollIntoView();
-  } else if (trainingView || (state.route === "results" && ["prediction", "trained"].includes(direction))) {
+  } else if (trainingView || (state.route === "method" && direction === "models") ||
+      (state.route === "results" && ["prediction", "trained"].includes(direction))) {
     const section = trainingView ? $("#training-evidence")
-      : $(direction === "trained" ? "#trained-evidence" : ".evidence-case");
-    const title = $("h2, h3", section);
-    title.tabIndex = -1;
-    title.focus({ preventScroll: true });
-    section.scrollIntoView({ block: "start" });
+      : state.route === "method" ? $("#model-diagrams")
+      : $(direction === "trained" ? "#trained-evidence" : "#prediction-evidence");
+    focusSection(section);
   } else if (menuWasOpen || !wasInLab || document.activeElement.closest("#landing")) {
     $("#main").focus({ preventScroll: true });
   }
