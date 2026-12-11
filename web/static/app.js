@@ -747,6 +747,7 @@ function renderCase(data) {
 }
 function evidencePanel() {
   return `<section class="panel result-evidence" aria-labelledby="evidence-title">
+    <dad-energy class="energy-banner" aria-hidden="true"></dad-energy>
     <h2 id="evidence-title">Mô hình làm được gì?</h2>
     <p>Nhóm dùng lịch sử tương tác để xếp gợi ý và đối chiếu với sản phẩm thực tế của mỗi hồ sơ.</p>
     <ol class="evidence-flow" aria-label="Sơ đồ luồng thực nghiệm">
@@ -770,7 +771,7 @@ function evidencePanel() {
       <div id="evidence-case-body" aria-live="polite" aria-busy="true"></div>
     </section>
     <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
-    <div class="hero-actions"><a href="/ket-qua-notebook">Xem bảng và mã notebook</a></div>
+    <div class="hero-actions"><a href="/du-an-da-huan-luyen">Xem dự án đã huấn luyện</a></div>
     <details class="evidence-guide">
       <summary>Cách dùng từng chức năng</summary>
       <dl>
@@ -1180,7 +1181,7 @@ async function methodology() {
     </div>
     <div id="training-log" aria-live="polite">${loading()}</div>
     <p class="table-caption">H3 phối hợp điểm của các mô hình thành phần. Xem kết quả của H3 trong bảng dự đoán.</p>
-    <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="/ket-qua-notebook">Xem đầu ra notebook</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
+    <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="/du-an-da-huan-luyen">Xem dự án đã huấn luyện</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
   </section><details class="disclosure"><summary>Điều kiện đánh giá</summary><div><p class="small">${h(data.time_status)}</p><p class="small">${h(data.metadata_status)}</p><p class="small">${h(b.protocols.full_catalog)} ${h(b.protocols.sampled100)}</p><p class="small">Cấu hình được chọn trên tập xác thực. Kết quả kiểm tra không được dùng để học lại trọng số.</p></div></details><div class="download-row" style="margin-top:18px"><a class="btn" href="/api/export/report.md">Tải báo cáo thực nghiệm</a><a class="btn btn-outline" href="/api/export/metrics.csv">Tải bảng kết quả</a></div>`;
   $$(".model-definition").forEach((card) => {
     const head = $(".model-definition-head", card);

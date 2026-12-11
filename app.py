@@ -6,7 +6,7 @@ from typing import Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from src.live_shop import LiveShop, router as live_shop_router
@@ -98,7 +98,7 @@ def lab(request):return request.app.state.lab
 @app.get('/',response_class=HTMLResponse)
 def index():
     static = ROOT / 'web/static'
-    files = [static / name for name in ('app.js', 'style.css', 'landing.css', 'theme.css', 'led.css')]
+    files = [static / name for name in ('app.js', 'style.css', 'landing.css', 'theme.css', 'led.css', 'energy.js')]
     assets = b''.join(path.read_bytes() for path in files)
     version=hashlib.sha256(assets).hexdigest()[:12]
     page=(ROOT/'web/index.html').read_text().replace('__ASSET_VERSION__',version)
@@ -108,13 +108,18 @@ def index():
 def customer_shop():
     static = ROOT / 'web/static'
     version = hashlib.sha256(b''.join(
-        (static / name).read_bytes() for name in ('shop.js', 'shop.css', 'led.css')
+        (static / name).read_bytes() for name in ('shop.js', 'shop.css', 'led.css', 'energy.js')
     )).hexdigest()[:12]
     page = (ROOT / 'web/shop.html').read_text().replace('__ASSET_VERSION__', version)
     return HTMLResponse(page, headers={'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer'})
 
 
-@app.get('/ket-qua-notebook', response_class=HTMLResponse)
+@app.get('/ket-qua-notebook', include_in_schema=False)
+def old_evidence_url():
+    return RedirectResponse('/du-an-da-huan-luyen', status_code=308)
+
+
+@app.get('/du-an-da-huan-luyen', response_class=HTMLResponse)
 def notebook_evidence():
     notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
     tables = {
@@ -124,7 +129,7 @@ def notebook_evidence():
         for output in cell.get('outputs', [])
         if 'text/html' in output.get('data', {})
     }
-    assets = b''.join((ROOT / 'web/static' / name).read_bytes() for name in ('shop.css', 'led.css'))
+    assets = b''.join((ROOT / 'web/static' / name).read_bytes() for name in ('shop.css', 'led.css', 'energy.js'))
     page = (ROOT / 'web/notebook.html').read_text(encoding='utf-8')
     page = (page.replace('__ASSET_VERSION__', hashlib.sha256(assets).hexdigest()[:12])
             .replace('__RUN_ID__', html.escape(notebook['metadata']['dad_run_id']))
@@ -132,7 +137,7 @@ def notebook_evidence():
             .replace('__TRAINING__', tables['training-summary']))
     return HTMLResponse(page, headers={
         'Cache-Control': 'no-cache',
-        'Content-Security-Policy': "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'",
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'",
     })
 
 

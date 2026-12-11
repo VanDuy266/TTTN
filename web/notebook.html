@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kết quả từ notebook · DAD</title>
+  <title>Dự án đã huấn luyện · DAD</title>
   <link rel="stylesheet" href="/static/shop.css?v=__ASSET_VERSION__">
   <link rel="stylesheet" href="/static/led.css?v=__ASSET_VERSION__">
   <style>
-    .notebook-table { overflow: auto; margin-top: .75rem }
-    .notebook-table table { border-collapse: collapse; width: 100%; text-align: start }
-    .notebook-table :is(td,th) { border: 1px solid var(--line); padding: .55rem .65rem; text-align: start }
-    .notebook-table thead { background: var(--tint) }
-    .notebook-table tbody th { color: var(--muted) }
-    .notebook-source { overflow-wrap: anywhere }
+    .proof-table { overflow: auto; margin-top: .75rem }
+    .proof-table table { border-collapse: collapse; width: 100%; text-align: start }
+    .proof-table :is(td,th) { border: 1px solid var(--line); padding: .55rem .65rem; text-align: start }
+    .proof-table thead { background: var(--tint) }
+    .proof-table tbody th { color: var(--muted) }
+    .proof-source { overflow-wrap: anywhere }
   </style>
+  <script type="module" src="/static/energy.js?v=__ASSET_VERSION__"></script>
 </head>
 <body>
   <div class="dad-snow" aria-hidden="true"></div>
@@ -30,22 +31,22 @@
   </header>
   <main class="wrap">
     <section class="panel">
-      <h1>Kết quả từ notebook</h1>
-      <p class="notebook-source">Notebook kiểm chứng lần chạy <strong>__RUN_ID__</strong>. Hai bảng là đầu ra đã lưu của notebook khi đọc dữ liệu trong repo.</p>
+      <h1>Dự án đã huấn luyện</h1>
+      <p class="proof-source">Mã lần chạy <strong>__RUN_ID__</strong>. Bảng kết quả lấy từ dữ liệu huấn luyện và đánh giá đã lưu của dự án.</p>
       <div class="row">
-        <a href="/api/export/verification.ipynb">Tải notebook và xem mã đã chạy</a>
+        <a href="/api/export/verification.ipynb">Tải tệp kiểm chứng (.ipynb)</a>
         <a href="https://github.com/VanDuy266/TTTN/blob/main/train.py">Mã huấn luyện trên GitHub</a>
       </div>
     </section>
     <section class="panel">
       <h2>Đánh giá H1–H3 và đối chứng</h2>
       <p>Nguồn <code>artifacts/web/metrics.csv</code></p>
-      <div class="notebook-table" role="region" aria-label="Bảng đánh giá từ notebook" tabindex="0">__COMPARISON__</div>
+      <div class="proof-table" role="region" aria-label="Bảng đánh giá đã lưu" tabindex="0">__COMPARISON__</div>
     </section>
     <section class="panel">
       <h2>Kết quả huấn luyện theo mô hình</h2>
       <p>Nguồn <code>artifacts/training.csv</code></p>
-      <div class="notebook-table" role="region" aria-label="Bảng huấn luyện từ notebook" tabindex="0">__TRAINING__</div>
+      <div class="proof-table" role="region" aria-label="Bảng huấn luyện đã lưu" tabindex="0">__TRAINING__</div>
       <p><a href="/api/export/training.csv">Tải CSV từng vòng huấn luyện</a></p>
     </section>
   </main>

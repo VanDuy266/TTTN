@@ -208,3 +208,37 @@ a:is(:hover, :focus-visible) > .logo-led {
   .dad-snow { display: none }
   .logo-led { animation: none }
 }
+
+dad-energy {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+dad-energy canvas { display: block; width: 100%; height: 100% }
+
+.logo-led dad-energy {
+  inset: -9px;
+  z-index: 1;
+}
+
+.energy-banner {
+  inset: 6px 16px auto auto;
+  width: min(47%, 440px);
+  height: clamp(44px, 8vw, 86px);
+  z-index: 1;
+  opacity: .92;
+}
+
+.landing-hero .energy-banner { inset: 7px 15px auto auto }
+.intro .energy-banner { inset: 5px 5% auto auto }
+.result-evidence .energy-banner { inset: 6px 17px auto auto; opacity: .72 }
+
+@media (max-width: 600px) {
+  .energy-banner, .result-evidence .energy-banner { width: 60%; height: 43px; opacity: .68; top: 4px }
+}
+
+:where(.landing-copy,.intro-copy,.result-evidence > h2,.result-evidence > p) {
+  position: relative;
+  z-index: 2;
+}

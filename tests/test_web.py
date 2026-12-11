@@ -120,8 +120,10 @@ class ResearchWebTests(unittest.TestCase):
         downloaded = self.client.get("/api/export/verification.ipynb")
         self.assertEqual(downloaded.status_code, 200)
         notebook = downloaded.json()
-        page = self.client.get("/ket-qua-notebook")
+        page = self.client.get("/du-an-da-huan-luyen")
         self.assertEqual(page.status_code, 200)
+        self.assertIn("Dự án đã huấn luyện", page.text)
+        self.assertEqual(self.client.get("/ket-qua-notebook").url.path, "/du-an-da-huan-luyen")
         self.assertIn(notebook["metadata"]["dad_run_id"], page.text)
         for cell_id in ("training-summary", "comparison-summary"):
             cell = next(cell for cell in notebook["cells"] if cell["id"] == cell_id)
