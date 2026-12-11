@@ -4521,3 +4521,21 @@ input::placeholder {
   .prediction-table .metrics-table thead th:first-child { width: 3.5rem }
   .prediction-table .metrics-table thead th:last-child { width: 5.4rem }
 }
+
+.trained-evidence {
+  scroll-margin-top: 80px;
+  margin-block: 18px 22px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--led-teal);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.trained-evidence h3, .trained-evidence h4 { margin-block: 0 6px }
+.trained-evidence .proof-table { margin-bottom: 15px }
+.proof-table table { width: 100%; min-width: 520px; border-collapse: collapse }
+.proof-table :is(td,th) { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: start }
+.proof-table thead { background: var(--active-surface, var(--bg)) }
+.proof-table tbody th { color: var(--muted) }
+.training-picker { display: grid; gap: 4px; align-items: start; margin: 8px 0 }
+.training-picker select { width: min(100%, 330px) }

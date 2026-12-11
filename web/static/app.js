@@ -770,8 +770,8 @@ function evidencePanel() {
       </div>
       <div id="evidence-case-body" aria-live="polite" aria-busy="true"></div>
     </section>
+    <div id="trained-evidence-slot"></div>
     <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
-    <div class="hero-actions"><a href="/du-an-da-huan-luyen">Xem dự án đã huấn luyện</a></div>
     <details class="evidence-guide">
       <summary>Cách dùng từng chức năng</summary>
       <dl>
@@ -951,6 +951,13 @@ async function results() {
       state.cohort,
     )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét và kết quả</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
   bindEvidenceCase();
+  $("#trained-evidence-slot").replaceWith($("#trained-evidence-template").content.cloneNode(true));
+  const journal = $("#trained-journal");
+  journal.ontoggle = () => {
+    if (!journal.open) return;
+    journal.ontoggle = null;
+    loadTrainingJournal();
+  };
   loadEvidence(generation);
   const update = async () => {
     const protocol = $("#metrics-protocol").value,
@@ -1180,8 +1187,8 @@ async function methodology() {
       <div><label for="training-model">Mô hình</label><select id="training-model" disabled></select></div>
     </div>
     <div id="training-log" aria-live="polite">${loading()}</div>
-    <p class="table-caption">H3 phối hợp điểm của các mô hình thành phần. Xem kết quả của H3 trong bảng dự đoán.</p>
-    <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="/du-an-da-huan-luyen">Xem dự án đã huấn luyện</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
+    <p class="table-caption">Chọn H1 hoặc H2 để xem từng vòng. Chọn mục trọng số H2 hoặc H3 để xem các cấu hình đã thử trên tập xác thực.</p>
+    <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="#results/trained">Xem dự án đã huấn luyện</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
   </section><details class="disclosure"><summary>Điều kiện đánh giá</summary><div><p class="small">${h(data.time_status)}</p><p class="small">${h(data.metadata_status)}</p><p class="small">${h(b.protocols.full_catalog)} ${h(b.protocols.sampled100)}</p><p class="small">Cấu hình được chọn trên tập xác thực. Kết quả kiểm tra không được dùng để học lại trọng số.</p></div></details><div class="download-row" style="margin-top:18px"><a class="btn" href="/api/export/report.md">Tải báo cáo thực nghiệm</a><a class="btn btn-outline" href="/api/export/metrics.csv">Tải bảng kết quả</a></div>`;
   $$(".model-definition").forEach((card) => {
     const head = $(".model-definition-head", card);
@@ -1194,25 +1201,37 @@ async function methodology() {
     while (card.firstChild) details.append(card.firstChild);
     card.append(details);
   });
+  loadTrainingJournal();
+}
+
+async function loadTrainingJournal() {
+  const picker = $("#training-model");
+  const log = $("#training-log");
+  log.innerHTML = loading("Đang tải nhật ký…");
   try {
     const data = await api("/api/training");
-    if (generation !== state.generation) return;
+    if (!log.isConnected) return;
     const series = new Map();
     for (const row of data.rows) {
       if (!series.has(row.model)) series.set(row.model, []);
       series.get(row.model).push(row);
     }
     const labels = {
-      "H1 base": "M1 · GRU cơ sở", "H1 gap": "M2 · Khoảng cách thời gian",
-      "H1 decay": "M3 · Suy giảm theo thời gian", "H2 LightGCN-Text": "H2 · Đồ thị và nội dung",
+      "H1 base": "H1 · M1 · GRU cơ sở", "H1 gap": "H1 · M2 · Khoảng cách thời gian",
+      "H1 decay": "H1 · M3 · Suy giảm theo thời gian", "H2 LightGCN-Text": "H2 · Nhật ký từng vòng",
     };
-    const picker = $("#training-model");
-    picker.innerHTML = options([...series.keys()].map((name) => [name, labels[name] || name]));
+    const views = [...series.keys()].map((name) => [name, labels[name] || name]);
+    views.push(["h2", "H2 · Chọn trọng số đồ thị"], ["h3", "H3 · Chọn trọng số kết hợp"]);
+    picker.innerHTML = options(views);
     picker.disabled = false;
     const renderLog = () => {
+      if (Object.hasOwn(data.selection, picker.value)) {
+        log.innerHTML = renderWeightSelection(picker.value, data.selection[picker.value]);
+        return;
+      }
       const rows = series.get(picker.value);
       const best = rows.reduce((highest, row) => row.val_ndcg > highest.val_ndcg ? row : highest);
-      $("#training-log").innerHTML = `
+      log.innerHTML = `
         <p><strong>NDCG xác thực cao nhất ${decimal(best.val_ndcg)}</strong> · Vòng ${num(best.epoch)}</p>
         <div class="table-wrap"><table class="metrics-table">
         <thead><tr><th scope="col">Vòng</th><th scope="col">Loss huấn luyện</th><th scope="col">NDCG xác thực</th></tr></thead>
@@ -1222,9 +1241,31 @@ async function methodology() {
     picker.onchange = renderLog;
     renderLog();
   } catch (err) {
-    if (generation === state.generation)
-      $("#training-log").innerHTML = errorBlock(err);
+    if (log.isConnected) {
+      log.innerHTML = errorBlock(err, "retry-training-log");
+      $("button", log)?.addEventListener("click", loadTrainingJournal);
+    }
   }
+}
+function renderWeightSelection(direction, { rows, chosen }) {
+  const h3 = direction === "h3";
+  const columns = h3 ? [
+    ["h1_weight", "H1"], ["h2_weight", "H2 kết hợp"], ["popularity_weight", "Độ phổ biến"],
+  ] : [["graph_weight", "Đồ thị"], ["content_weight", "Nội dung"]];
+  return `<p><strong>${direction.toUpperCase()} · ${num(rows.length)} cấu hình đã thử.</strong>
+    ${h3 ? "H3 phối hợp điểm của các nhánh. Dòng được chọn lấy từ cấu hình dự án đã lưu."
+      : "Nhóm thử các cách phối hợp điểm đồ thị và nội dung trên tập xác thực."}</p>
+    <div class="table-wrap"><table class="metrics-table">
+      <thead><tr>${columns.map(([, label]) => `<th scope="col">${label}</th>`).join("")}
+        <th scope="col">NDCG xác thực</th><th scope="col">Cấu hình</th></tr></thead>
+      <tbody>${rows.map((row) => {
+        const selected = Object.entries(chosen).every(([key, weight]) => Math.abs(row[key] - weight) < 1e-9);
+        const weights = h3 ? row : { ...row, content_weight: 1 - row.graph_weight };
+        return `<tr${selected ? ' class="best"' : ""}>${columns.map(([key]) => `<td>${pct(weights[key])}</td>`).join("")}
+          <td>${decimal(row.val_ndcg)}</td><td>${selected ? "Được chọn" : "Đã thử"}</td></tr>`;
+      }).join("")}</tbody>
+    </table></div>
+    <a href="/api/export/${direction}-selection.csv">Tải bảng trọng số ${direction.toUpperCase()} (CSV)</a>`;
 }
 function downloadCase() {
   const data = state.case;
@@ -1739,8 +1780,9 @@ function render() {
     details.open = true;
     $("summary", details).focus({ preventScroll: true });
     card.scrollIntoView();
-  } else if (trainingView || (state.route === "results" && direction === "prediction")) {
-    const section = state.route === "method" ? $("#training-evidence") : $(".evidence-case");
+  } else if (trainingView || (state.route === "results" && ["prediction", "trained"].includes(direction))) {
+    const section = trainingView ? $("#training-evidence")
+      : $(direction === "trained" ? "#trained-evidence" : ".evidence-case");
     const title = $("h2, h3", section);
     title.tabIndex = -1;
     title.focus({ preventScroll: true });

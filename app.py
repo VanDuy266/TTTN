@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 import csv, hashlib, html, io, json, math, time
 from pathlib import Path
 from typing import Literal
+from xml.etree import ElementTree
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
@@ -95,13 +96,37 @@ async def response_headers(request,call_next):
 
 def lab(request):return request.app.state.lab
 
+def saved_training_output():
+    notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
+    tables = {}
+    for cell in notebook['cells']:
+        if cell.get('id') not in {'training-summary', 'comparison-summary'}:
+            continue
+        for output in cell.get('outputs', []):
+            markup = ''.join(output.get('data', {}).get('text/html', ''))
+            if '<table' not in markup:
+                continue
+            table = ElementTree.fromstring('<table' + markup.split('<table', 1)[1].split('</table>', 1)[0] + '</table>')
+            for node in table.iter():
+                if node.tag not in {'table', 'thead', 'tbody', 'tr', 'th', 'td'}:
+                    raise ValueError(f'Unsupported saved table element: {node.tag}')
+                node.attrib.clear()
+            tables[cell['id']] = ElementTree.tostring(table, encoding='unicode', method='html')
+    return notebook['metadata']['dad_run_id'], tables
+
+
 @app.get('/',response_class=HTMLResponse)
 def index():
     static = ROOT / 'web/static'
     files = [static / name for name in ('app.js', 'style.css', 'landing.css', 'theme.css', 'led.css', 'energy.js')]
     assets = b''.join(path.read_bytes() for path in files)
     version=hashlib.sha256(assets).hexdigest()[:12]
-    page=(ROOT/'web/index.html').read_text().replace('__ASSET_VERSION__',version)
+    run_id, tables = saved_training_output()
+    page = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+    page = (page.replace('__ASSET_VERSION__', version)
+            .replace('__TRAINING_RUN_ID__', html.escape(run_id))
+            .replace('__COMPARISON_OUTPUT__', tables['comparison-summary'])
+            .replace('__TRAINING_OUTPUT__', tables['training-summary']))
     return HTMLResponse(page,headers={'Cache-Control':'no-cache'})
 
 @app.get('/shop', response_class=HTMLResponse)
@@ -115,30 +140,9 @@ def customer_shop():
 
 
 @app.get('/ket-qua-notebook', include_in_schema=False)
+@app.get('/du-an-da-huan-luyen', include_in_schema=False)
 def old_evidence_url():
-    return RedirectResponse('/du-an-da-huan-luyen', status_code=308)
-
-
-@app.get('/du-an-da-huan-luyen', response_class=HTMLResponse)
-def notebook_evidence():
-    notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
-    tables = {
-        cell['id']: ''.join(output['data']['text/html'])
-        for cell in notebook['cells']
-        if cell.get('id') in {'training-summary', 'comparison-summary'}
-        for output in cell.get('outputs', [])
-        if 'text/html' in output.get('data', {})
-    }
-    assets = b''.join((ROOT / 'web/static' / name).read_bytes() for name in ('shop.css', 'led.css', 'energy.js'))
-    page = (ROOT / 'web/notebook.html').read_text(encoding='utf-8')
-    page = (page.replace('__ASSET_VERSION__', hashlib.sha256(assets).hexdigest()[:12])
-            .replace('__RUN_ID__', html.escape(notebook['metadata']['dad_run_id']))
-            .replace('__COMPARISON__', tables['comparison-summary'])
-            .replace('__TRAINING__', tables['training-summary']))
-    return HTMLResponse(page, headers={
-        'Cache-Control': 'no-cache',
-        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'",
-    })
+    return RedirectResponse('/#results/trained', status_code=308)
 
 
 @app.get('/api/export/verification.ipynb')
@@ -223,10 +227,34 @@ def export_training():
     return FileResponse(ROOT / 'artifacts/training.csv', media_type='text/csv', filename='dad_training.csv')
 
 
+@app.get('/api/export/{direction}-selection.csv')
+def export_selection(direction: Literal['h2', 'h3']):
+    return FileResponse(ROOT / 'artifacts' / f'{direction}_selection.csv', media_type='text/csv',
+                        filename=f'dad_{direction}_selection.csv')
+
+
+def selection_rows(direction):
+    with (ROOT / 'artifacts' / f'{direction}_selection.csv').open() as source:
+        return [{key: float(value) for key, value in row.items()} for row in csv.DictReader(source)]
+
+
 @app.get('/api/training')
-def training(request:Request):
-    with (ROOT/'artifacts/training.csv').open() as f:rows=list(csv.DictReader(f))
-    return {'run_id':lab(request).manifest['run_id'],'rows':[dict(r,epoch=int(r['epoch']),loss=float(r['loss']),val_ndcg=float(r['val_ndcg'])) for r in rows]}
+def training(request: Request):
+    manifest = lab(request).manifest
+    audit = manifest['audit']
+    with (ROOT / 'artifacts/training.csv').open() as source:
+        rows = [dict(row, epoch=int(row['epoch']), loss=float(row['loss']), val_ndcg=float(row['val_ndcg']))
+                for row in csv.DictReader(source)]
+    return {
+        'run_id': manifest['run_id'],
+        'rows': rows,
+        'selection': {
+            'h2': {'rows': selection_rows('h2'), 'chosen': {'graph_weight': audit['h2_graph_weight']}},
+            'h3': {'rows': selection_rows('h3'),
+                   'chosen': {f'{key}_weight': value for key, value in audit['h3_weights'].items()}},
+        },
+    }
+
 
 @app.get('/api/export/metrics.csv')
 def export_metrics(request:Request):

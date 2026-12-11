@@ -120,15 +120,17 @@ class ResearchWebTests(unittest.TestCase):
         downloaded = self.client.get("/api/export/verification.ipynb")
         self.assertEqual(downloaded.status_code, 200)
         notebook = downloaded.json()
-        page = self.client.get("/du-an-da-huan-luyen")
+        page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
+        self.assertIn('id="trained-evidence-template"', page.text)
         self.assertIn("Dự án đã huấn luyện", page.text)
-        self.assertEqual(self.client.get("/ket-qua-notebook").url.path, "/du-an-da-huan-luyen")
+        for previous_url in ("/ket-qua-notebook", "/du-an-da-huan-luyen"):
+            redirect = self.client.get(previous_url, follow_redirects=False)
+            self.assertEqual(redirect.headers["location"], "/#results/trained")
         self.assertIn(notebook["metadata"]["dad_run_id"], page.text)
-        for cell_id in ("training-summary", "comparison-summary"):
-            cell = next(cell for cell in notebook["cells"] if cell["id"] == cell_id)
-            self.assertGreater(cell["execution_count"], 0)
-            self.assertIn("".join(cell["outputs"][0]["data"]["text/html"]), page.text)
+        for token in ("22/646", "165/646", "0.0427"):
+            self.assertIn(f"<td>{token}</td>", page.text)
+        self.assertNotIn('class="dataframe"', page.text)
         training = self.client.get("/api/export/training.csv")
         self.assertEqual(training.content, (ROOT / "artifacts/training.csv").read_bytes())
         self.assertIn("/static/led.css?", self.client.get("/shop").text)
@@ -138,7 +140,14 @@ class ResearchWebTests(unittest.TestCase):
         self.assertEqual(len(list(csv.DictReader(io.StringIO(response.text)))),48)
         report=self.client.get('/api/export/report.md?cohort=cold')
         self.assertIn('Chưa có trong tập huấn luyện',report.text);self.assertIn('MiniLM',report.text)
-        training=self.client.get('/api/training').json()['rows']
+        payload = self.client.get("/api/training").json()
+        for key in ("h2", "h3"):
+            saved_csv = (ROOT / f"artifacts/{key}_selection.csv").read_bytes()
+            self.assertEqual(self.client.get(f"/api/export/{key}-selection.csv").content, saved_csv)
+            saved = [{field: float(value) for field, value in row.items()}
+                     for row in csv.DictReader(io.StringIO(saved_csv.decode()))]
+            self.assertEqual(payload["selection"][key]["rows"], saved)
+        training = payload["rows"]
         self.assertTrue({'H1 base','H1 gap','H1 decay','H2 LightGCN-Text'}.issubset({r['model'] for r in training}))
         self.assertEqual(self.client.get('/api/docs').status_code,200)
 

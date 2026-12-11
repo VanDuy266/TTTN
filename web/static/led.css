@@ -125,53 +125,53 @@ a:is(:hover, :focus-visible) > .logo-led {
 }
 
 .dad-snow {
-  --flake: #259e9699;
-  --flake-small: #4f8cbe90;
   position: fixed;
   z-index: 15;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg,#000,#0009 14%,#0003 36%,#0003 64%,#0009 86%,#000);
-}
-
-[data-theme="dark"] .dad-snow {
-  --flake: #e3fffae8;
-  --flake-small: #a1d6fcad;
-}
-
-.dad-snow::before,.dad-snow::after {
-  content: "";
-  position: absolute;
-  inset: -300px 0 0;
-  background-repeat: repeat;
   pointer-events: none;
 }
+.dad-snow canvas { display: block; width: 100%; height: 100% }
 
-.dad-snow::before {
-  background-image:
-    radial-gradient(circle at 17px 23px,var(--flake) 2px,transparent 3px),
-    radial-gradient(circle at 118px 62px,var(--flake) 1.5px,transparent 2.7px),
-    radial-gradient(circle at 57px 140px,var(--flake) 2px,transparent 3.5px),
-    radial-gradient(circle at 174px 193px,var(--flake) 1.2px,transparent 2.5px),
-    radial-gradient(circle at 93px 266px,var(--flake) 2.3px,transparent 3.5px);
-  background-size: 220px 300px;
-  animation: dad-snow-near 9s linear infinite;
+:root { --winter-cranberry: #91293e; --winter-berry-glow: #b54c6339 }
+:root[data-theme="dark"] { --winter-berry-glow: #ed6e8543 }
+
+.landing-hero {
+  background-image: radial-gradient(ellipse at 94% 22%, var(--led-warm-glow), transparent 50%),
+    radial-gradient(ellipse at 72% 74%, var(--led-glow), transparent 61%),
+    radial-gradient(ellipse at 0% 100%, var(--winter-berry-glow), transparent 50%);
 }
-
-.dad-snow::after {
-  background-image:
-    radial-gradient(circle at 23px 110px,var(--flake-small) 1px,transparent 2px),
-    radial-gradient(circle at 151px 30px,var(--flake-small) 1.4px,transparent 2.7px),
-    radial-gradient(circle at 92px 92px,var(--flake-small) 1px,transparent 2.3px),
-    radial-gradient(circle at 132px 177px,var(--flake-small) 1.2px,transparent 2.4px);
-  background-size: 180px 210px;
-  animation: dad-snow-far 13s linear infinite;
+.intro {
+  background-image: radial-gradient(ellipse at 100% 0%, var(--warm-glow), transparent 53%),
+    radial-gradient(ellipse at 68% 100%, var(--glow), transparent 58%),
+    radial-gradient(ellipse at 0% 100%, var(--winter-berry-glow), transparent 52%);
 }
-
-@keyframes dad-snow-near { to { background-position: 220px 300px } }
-@keyframes dad-snow-far { to { background-position: -180px 210px } }
-
+.landing-actions .btn:not(.btn-outline), #search > button {
+  background: var(--winter-cranberry);
+  border-color: var(--winter-cranberry);
+  color: #fff;
+  box-shadow: 0 0 16px var(--winter-berry-glow), inset 0 1px #fff4;
+}
+.landing-actions .btn:not(.btn-outline):hover, #search > button:hover {
+  background: #a3354a;
+}
+.winter-note {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  max-width: fit-content;
+  margin: 0 0 .6rem;
+  padding: .25rem .58rem;
+  border: 1px solid var(--winter-berry-glow);
+  border-radius: 999px;
+  background: var(--winter-berry-glow);
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 700;
+}
+.winter-note::before {
+  content: "✦";
+  color: var(--logo-led-gold);
+}
 .logo-led { animation: dad-logo-halo 3s ease-in-out infinite }
 @keyframes dad-logo-halo {
   50% { box-shadow: 0 0 16px var(--logo-led-halo), 0 2px 29px var(--logo-led-halo) }
@@ -201,7 +201,6 @@ a:is(:hover, :focus-visible) > .logo-led {
 
 @media (max-width: 600px) {
   .landing-proof { grid-template-columns: 1fr }
-  .dad-snow { mask-image: linear-gradient(90deg,#000,#0004 24%,#0003 65%,#000) }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -155,3 +155,110 @@ for (const frame of document.querySelectorAll(".logo-led")) {
   effect.setAttribute("aria-hidden", "true");
   frame.append(effect);
 }
+
+class ChristmasSnow {
+  constructor(layer) {
+    this.layer = layer;
+    this.canvas = document.createElement("canvas");
+    layer.append(this.canvas);
+    this.ctx = this.canvas.getContext("2d");
+    this.flakes = [];
+    this.ledges = [];
+    this.cover = new WeakMap();
+    this.last = 0;
+    this.lastLayout = 0;
+    this.resize = new ResizeObserver(() => this.measure());
+    this.resize.observe(layer);
+  }
+
+  measure() {
+    this.width = this.layer.clientWidth;
+    this.height = this.layer.clientHeight;
+    const scale = Math.min(devicePixelRatio || 1, 1.5);
+    this.canvas.width = Math.round(this.width * scale);
+    this.canvas.height = Math.round(this.height * scale);
+    this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    this.flakes = [];
+    this.lastLayout = 0;
+  }
+
+  readLedges() {
+    const ledges = [];
+    const surfaces = document.querySelectorAll(
+      ".landing-hero, .intro, .result-evidence, .trained-evidence, .training-evidence",
+    );
+    for (const surface of surfaces) {
+      const rect = surface.getBoundingClientRect();
+      if (rect.width < 100 || rect.top < 65 || rect.top > this.height - 30) continue;
+      if (!this.cover.has(surface)) this.cover.set(surface, [1, 1]);
+      const cover = this.cover.get(surface);
+      for (const [side, x] of [rect.left + 13, rect.right - 13].entries()) {
+        ledges.push({ surface, side, x, y: rect.top + 1, cover });
+      }
+    }
+    this.ledges = ledges;
+  }
+
+  flake() {
+    const ledge = this.ledges.length ? this.ledges[Math.floor(Math.random() * this.ledges.length)] : null;
+    const x = ledge?.x ?? (Math.random() < .5 ? 14 : this.width - 14);
+    return {
+      ledge, x, y: ledge ? ledge.y - 35 - Math.random() * 112 : Math.random() * this.height,
+      size: 1.05 + Math.random() * 1.35, speed: 14 + Math.random() * 20, phase: Math.random() * TAU,
+    };
+  }
+
+  paint(time) {
+    const { ctx, width, height } = this;
+    if (!ctx || !width || !height || motion.matches) return;
+    const step = Math.min(.05, Math.max(0, time - this.last));
+    this.last = time;
+    if (time - this.lastLayout > .36) {
+      this.readLedges();
+      this.lastLayout = time;
+    }
+    const limit = width <= 600 ? 5 : 9;
+    while (this.flakes.length < limit) this.flakes.push(this.flake());
+    ctx.clearRect(0, 0, width, height);
+    ctx.shadowBlur = 3;
+    ctx.shadowColor = "#7daaba";
+    for (const ledge of this.ledges) {
+      const amount = ledge.cover[ledge.side];
+      ctx.fillStyle = "#edfaff";
+      ctx.beginPath();
+      ctx.ellipse(ledge.x, ledge.y, 4 + amount * 1.4, 1.1 + amount * .21, 0, 0, TAU);
+      ctx.fill();
+    }
+    for (let i = 0; i < this.flakes.length; i++) {
+      const flake = this.flakes[i];
+      const ledge = flake.ledge && this.ledges.find(
+        (edge) => edge.surface === flake.ledge.surface && edge.side === flake.ledge.side,
+      );
+      flake.y += flake.speed * step;
+      if (ledge && flake.y >= ledge.y) {
+        ledge.cover[ledge.side] = Math.min(4, ledge.cover[ledge.side] + 1);
+        this.flakes[i] = this.flake();
+        continue;
+      }
+      if (flake.y >= height + 5 || (flake.ledge && !ledge)) {
+        this.flakes[i] = this.flake();
+        continue;
+      }
+      const float = Math.sin(time * .85 + flake.phase) * 6;
+      ctx.fillStyle = "#f4fdffe0";
+      ctx.beginPath();
+      ctx.arc((ledge?.x ?? flake.x) + float, flake.y, flake.size, 0, TAU);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+}
+
+const snowLayer = document.querySelector(".dad-snow");
+if (snowLayer) {
+  const snow = new ChristmasSnow(snowLayer);
+  if (snow.ctx) {
+    visible.add(snow);
+    if (!animation) animation = requestAnimationFrame(tick);
+  }
+}

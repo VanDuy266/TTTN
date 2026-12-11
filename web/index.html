@@ -49,6 +49,7 @@
         <section class="landing-hero" aria-labelledby="landing-title">
           <dad-energy class="energy-banner" aria-hidden="true"></dad-energy>
           <div class="landing-copy">
+            <span class="winter-note">Mùa Giáng sinh</span>
             <h1 id="landing-title" tabindex="-1">Gợi ý sản phẩm làm đẹp</h1>
             <p>Thử cách cửa hàng gợi ý sản phẩm từ Amazon All Beauty, hoặc so sánh khả năng tìm trúng của ba hướng nghiên cứu.</p>
             <div class="landing-actions">
@@ -85,7 +86,7 @@
           <a href="#method/h1"><strong>Mô hình H1–H3</strong><span>Đầu vào → xử lý → kết quả</span></a>
           <a href="#results/prediction"><strong>Bảng dự đoán thực tế</strong><span>Ảnh sản phẩm và thứ hạng</span></a>
           <a href="#method/training"><strong>Nhật ký huấn luyện</strong><span>Điểm và sai số đã lưu theo từng vòng</span></a>
-          <a href="/du-an-da-huan-luyen"><strong>Dự án đã huấn luyện</strong><span>Bảng so sánh và mã kiểm chứng</span></a>
+          <a href="#results/trained"><strong>Dự án đã huấn luyện</strong><span>Bảng so sánh và mã kiểm chứng</span></a>
         </nav>
         <div class="landing-demo">
           <p id="demo-step">Chọn một hướng nghiên cứu để bắt đầu.</p>
@@ -213,5 +214,30 @@
         </footer>
       </div>
     </div>
+    <template id="trained-evidence-template">
+      <section id="trained-evidence" class="trained-evidence" aria-labelledby="trained-title">
+        <h3 id="trained-title">Dự án đã huấn luyện</h3>
+        <p>Mã lần chạy <strong>__TRAINING_RUN_ID__</strong> · Bảng kết quả đã lưu của dự án</p>
+        <h4>Kết quả kiểm tra H1–H3 và đối chứng</h4>
+        <p class="table-caption">Nguồn <code>artifacts/web/metrics.csv</code></p>
+        <div class="proof-table table-wrap" role="region" aria-label="Bảng đánh giá đã lưu" tabindex="0">__COMPARISON_OUTPUT__</div>
+        <h4>Kết quả huấn luyện theo mô hình</h4>
+        <p class="table-caption">Nguồn <code>artifacts/training.csv</code></p>
+        <div class="proof-table table-wrap" role="region" aria-label="Bảng huấn luyện đã lưu" tabindex="0">__TRAINING_OUTPUT__</div>
+        <details id="trained-journal" class="disclosure">
+          <summary>Xem nhật ký gốc từng vòng</summary>
+          <div class="training-picker">
+            <label for="training-model">Mô hình</label>
+            <select id="training-model" disabled></select>
+          </div>
+          <div id="training-log" aria-live="polite"></div>
+        </details>
+        <div class="hero-actions">
+          <a href="/api/export/training.csv">Tải nhật ký huấn luyện CSV</a>
+          <a href="/api/export/verification.ipynb">Tải tệp kiểm chứng (.ipynb)</a>
+          <a href="https://github.com/VanDuy266/TTTN/blob/main/train.py">Xem mã huấn luyện</a>
+        </div>
+      </section>
+    </template>
   </body>
 </html>
