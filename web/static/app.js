@@ -754,12 +754,113 @@ function evidencePanel() {
       <li><strong>H1 · H2 · H3</strong><span>H1 học thứ tự và thời gian. H2 xét quan hệ và nội dung. H3 thử phối hợp điểm.</span></li>
       <li><strong>Top 10</strong><span>Kiểm tra sản phẩm thực tế có nằm trong 10 vị trí đầu.</span></li>
     </ol>
+    <section class="evidence-case" aria-labelledby="evidence-case-title">
+      <div class="evidence-case-head">
+        <div><h3 id="evidence-case-title">Một dự đoán được chấm thế nào?</h3><p>Cùng một hồ sơ và sản phẩm thực tế cho cả ba hướng.</p></div>
+        <div class="evidence-case-controls">
+          <label for="evidence-protocol">Tập ứng viên</label>
+          <select id="evidence-protocol">${protocolOptions("full_catalog")}</select>
+          <div class="evidence-case-modes" role="group" aria-label="Chọn loại dự đoán">
+            <button type="button" data-evidence-case="hit" aria-pressed="true">H3 tìm trúng</button>
+            <button type="button" data-evidence-case="miss" aria-pressed="false">H3 chưa trúng</button>
+            <button type="button" id="evidence-next" disabled>Xem ca khác</button>
+          </div>
+        </div>
+      </div>
+      <div id="evidence-case-body" aria-live="polite" aria-busy="true"></div>
+    </section>
     <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
     <div class="evidence-notes">
       <div><h3>Dùng được vào đâu?</h3><p>Xếp danh sách ứng viên, xem thứ hạng từng sản phẩm và kiểm tra một ca tìm trúng hoặc chưa trúng để hiểu cách chấm.</p><a href="#experiment">Mở ví dụ thực nghiệm</a></div>
       <div><h3>Ứng dụng cho khách mới</h3><p>Khách có thể tìm theo tên, nhóm hàng hoặc một món quan tâm. Mục món liên quan dùng nhóm hàng và từ trong tên sản phẩm. H3 theo hồ sơ nghiên cứu nằm ở cửa hàng thử.</p><a href="/shop">Mở danh mục sản phẩm</a></div>
     </div>
   </section>`;
+}
+
+function bindEvidenceCase() {
+  const scope = $("#evidence-protocol");
+  const body = $("#evidence-case-body");
+  const modes = $$("[data-evidence-case]");
+  const next = $("#evidence-next");
+  let mode = "hit";
+  let index = 0;
+  let version = 0;
+  async function load() {
+    const request = ++version;
+    body.setAttribute("aria-busy", "true");
+    next.disabled = true;
+    body.innerHTML = loading("Đang tải dự đoán…");
+    try {
+      const comparison = await getDirectionComparison(scope.value);
+      if (!body.isConnected || request !== version) return;
+      const profiles = comparison.profiles.filter(({ ranks }) => (ranks.h3 <= comparison.top_k) === (mode === "hit"));
+      if (!profiles.length) {
+        body.textContent = "Chưa có hồ sơ thuộc nhóm này trong phạm vi đã chọn.";
+        return;
+      }
+      const profile = profiles[index % profiles.length];
+      const data = await api("/api/experiments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile_id: profile.id, protocol: comparison.protocol, models: comparison.directions.map(({ model }) => model),
+        }),
+      });
+      if (!body.isConnected || request !== version) return;
+      const h3 = data.results.find((result) => result.model === "h3");
+      next.disabled = profiles.length < 2;
+      body.innerHTML = `
+        <div class="evidence-target">
+          ${productPhoto(data.target)}
+          <div><strong>Sản phẩm thực tế</strong><h4>${h(data.target.title)}</h4>
+          <p>${h(data.profile_id)} · ${num(data.history.length)} tương tác trước đó · ${num(data.candidate_count)} ứng viên</p></div>
+        </div>
+        ${data.fallback ? '<p class="evidence-case-note">Hồ sơ chưa có lịch sử. Ba hướng dùng chung điểm độ phổ biến cho ca này.</p>' : ""}
+        <div class="evidence-models">${comparison.directions.map((direction) => {
+          const result = data.results.find(({ model }) => model === direction.model);
+          const outsideLearned = !result.target_in_learned_output && !result.uses_fallback;
+          return `<article class="evidence-model" data-case-result="${h(direction.id)}">
+            <header><strong>${h(direction.id.toUpperCase())}</strong><span>${h(result.name)}</span></header>
+            <p class="evidence-rank"><strong>Hạng ${num(result.rank)}</strong><span>${result.hit10 ? "Trúng Top 10" : "Ngoài Top 10"}</span></p>
+            ${outsideLearned ? '<p class="evidence-case-note">Mục tiêu ngoài bộ sản phẩm mô hình đã học.</p>' : ""}
+            <ol class="evidence-positions" aria-label="10 vị trí đầu">${Array.from({length: comparison.top_k}, (_, i) =>
+              `<li${i + 1 === result.rank ? ` class="target-position" aria-label="Hạng ${i + 1}, sản phẩm thực tế"` : ""}>${i + 1}</li>`
+            ).join("")}</ol>
+            <details><summary>Xem 10 món gợi ý</summary><ol class="evidence-items">${result.top10.map((item) =>
+              `<li${item.is_target ? ' class="target-item"' : ""}><div>${productPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}</span></div></li>`
+            ).join("")}</ol></details>
+          </article>`;
+        }).join("")}</div>
+        <p class="evidence-case-note"><strong>Cách đọc.</strong> ${h3.hit10
+          ? `Ô số ${num(h3.rank)} sáng lên vì H3 xếp sản phẩm thực tế ở vị trí đó.`
+          : `H3 xếp sản phẩm thực tế ở hạng ${num(h3.rank)}, ngoài 10 vị trí được tính trúng.`} Xem biểu đồ bên dưới để đọc kết quả toàn tập.</p>`;
+    } catch (error) {
+      if (body.isConnected && request === version) {
+        body.innerHTML = errorBlock(error, "retry-evidence-case");
+        $("button", body)?.addEventListener("click", load);
+      }
+    } finally {
+      if (body.isConnected && request === version) body.setAttribute("aria-busy", "false");
+    }
+  }
+  scope.onchange = () => {
+    index = 0;
+    load();
+  };
+  next.onclick = () => {
+    index += 1;
+    load();
+  };
+  modes.forEach((button) => {
+    button.onclick = () => {
+      if (mode === button.dataset.evidenceCase) return;
+      mode = button.dataset.evidenceCase;
+      index = 0;
+      modes.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
+      load();
+    };
+  });
+  load();
 }
 
 async function loadEvidence(generation) {
@@ -814,6 +915,7 @@ async function results() {
       ],
       state.cohort,
     )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét và kết quả</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
+  bindEvidenceCase();
   loadEvidence(generation);
   const update = async () => {
     const protocol = $("#metrics-protocol").value,

@@ -386,3 +386,12 @@
 }
 
 .landing a { text-decoration: none }
+
+.landing-stats {
+  border-color: var(--led-teal);
+  box-shadow: 0 4px 20px var(--led-glow);
+}
+.landing-products a:is(:hover,:focus-visible) { translate: 0 -4px }
+@media (prefers-reduced-motion: reduce) {
+  .landing-products a:is(:hover,:focus-visible) { translate: 0 }
+}
