@@ -223,8 +223,8 @@ dad-energy canvas { display: block; width: 100%; height: 100% }
 
 .energy-banner {
   inset: 6px 16px auto auto;
-  width: min(47%, 440px);
-  height: clamp(44px, 8vw, 86px);
+  width: min(52%, 490px);
+  height: clamp(56px, 10vw, 108px);
   z-index: 1;
   opacity: .92;
 }
@@ -234,7 +234,7 @@ dad-energy canvas { display: block; width: 100%; height: 100% }
 .result-evidence .energy-banner { inset: 6px 17px auto auto; opacity: .72 }
 
 @media (max-width: 600px) {
-  .energy-banner, .result-evidence .energy-banner { width: 60%; height: 43px; opacity: .68; top: 4px }
+  .energy-banner, .result-evidence .energy-banner { width: 64%; height: 52px; opacity: .77; top: 4px }
 }
 
 :where(.landing-copy,.intro-copy,.result-evidence > h2,.result-evidence > p) {

@@ -29,50 +29,63 @@ function pointOnRibbon(x, phase, center, swing) {
 
 function ribbon(ctx, width, height, time) {
   const center = height * .48;
-  const phase = time * 1.1;
-  const swing = height * .18;
-  const head = .56 + .34 * ((Math.sin(time * .62) + 1) / 2);
-  const start = Math.max(.035, head - .71);
+  const phase = time * 1.13;
+  const swing = height * .25;
+  const head = .67 + .24 * ((Math.sin(time * .67) + 1) / 2);
+  const start = Math.max(.025, head - .77);
   const beam = ctx.createLinearGradient(start * width, 0, head * width, 0);
-  beam.addColorStop(0, "#5c77ff00");
-  beam.addColorStop(.30, "#7661e831");
-  beam.addColorStop(.55, "#a96cffbb");
-  beam.addColorStop(.83, "#48d5ffdd");
-  beam.addColorStop(1, "#f5fffc");
+  beam.addColorStop(0, "#644eff00");
+  beam.addColorStop(.20, "#9253ff70");
+  beam.addColorStop(.46, "#cb51ffd5");
+  beam.addColorStop(.70, "#695dffed");
+  beam.addColorStop(.88, "#32dcffff");
+  beam.addColorStop(1, "#fffef3");
 
-  for (let lane = -2; lane <= 2; lane++) {
+  for (let lane = -4; lane <= 4; lane++) {
     ctx.beginPath();
-    for (let step = 0; step <= 38; step++) {
-      const progress = step / 38;
+    for (let step = 0; step <= 54; step++) {
+      const progress = step / 54;
       const x = start + progress * (head - start);
-      const spacing = lane * height * .068 * Math.sin(progress * Math.PI);
-      const y = pointOnRibbon(x, phase, center, swing) + spacing * Math.cos(x * 12 - phase);
+      const envelope = Math.sin(progress * Math.PI);
+      const spread = lane * height * .045 * envelope;
+      const wave = pointOnRibbon(x, phase, center, swing);
+      const y = wave + spread * Math.cos(x * 18 - phase + lane * .22);
       if (step === 0) ctx.moveTo(x * width, y);
       else ctx.lineTo(x * width, y);
     }
     ctx.strokeStyle = beam;
-    ctx.lineWidth = lane === 0 ? 2.8 : 1.05;
-    ctx.shadowBlur = lane === 0 ? 15 : 6;
-    ctx.shadowColor = lane < 0 ? colors[1] : colors[0];
+    ctx.shadowColor = lane < 0 ? "#cf54ff" : "#43dfff";
+    if (lane === 0) {
+      ctx.globalAlpha = .34;
+      ctx.lineWidth = 12;
+      ctx.shadowBlur = 23;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = lane === 0 ? 1 : .48 + .13 * (4 - Math.abs(lane));
+    ctx.lineWidth = lane === 0 ? 3.5 : 1.25;
+    ctx.shadowBlur = lane === 0 ? 18 : 8;
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
+  const x = head * width;
   const y = pointOnRibbon(head, phase, center, swing);
-  const glow = ctx.createRadialGradient(head * width, y, 0, head * width, y, 17);
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, 23);
   glow.addColorStop(0, "#ffffff");
-  glow.addColorStop(.18, "#e2ffffcd");
-  glow.addColorStop(.48, "#50eaff65");
+  glow.addColorStop(.17, "#e2ffffec");
+  glow.addColorStop(.38, "#5beaffad");
+  glow.addColorStop(.67, "#536bff42");
   glow.addColorStop(1, "#50eaff00");
   ctx.shadowBlur = 0;
   ctx.fillStyle = glow;
-  ctx.fillRect(head * width - 17, y - 17, 34, 34);
-  for (let i = 0; i < 5; i++) {
-    const progress = (i / 5 + time * .24) % 1;
-    const x = head - .07 - progress * .32;
-    const dotY = pointOnRibbon(x, phase, center, swing) + Math.cos(i * 5) * (8 + progress * 14);
+  ctx.fillRect(x - 23, y - 23, 46, 46);
+  for (let i = 0; i < 10; i++) {
+    const progress = (i / 10 + time * .22) % 1;
+    const sparkX = head - .055 - progress * .53;
+    const dotY = pointOnRibbon(sparkX, phase, center, swing) + Math.cos(i * 5) * (6 + progress * 17);
     ctx.fillStyle = colors[i % colors.length];
-    ctx.globalAlpha = (1 - progress) * .72;
+    ctx.globalAlpha = (1 - progress) * .85;
     ctx.beginPath();
-    ctx.arc(x * width, dotY, 1.4 + (1 - progress), 0, TAU);
+    ctx.arc(sparkX * width, dotY, .85 + (1 - progress) * 1.9, 0, TAU);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -204,7 +217,8 @@ class ChristmasSnow {
     const x = ledge?.x ?? (Math.random() < .5 ? 14 : this.width - 14);
     return {
       ledge, x, y: ledge ? ledge.y - 35 - Math.random() * 112 : Math.random() * this.height,
-      size: 1.05 + Math.random() * 1.35, speed: 14 + Math.random() * 20, phase: Math.random() * TAU,
+      size: 1.1 + Math.random() * 1.6, speed: 16 + Math.random() * 26, phase: Math.random() * TAU,
+      crystal: Math.random() < .28,
     };
   }
 
@@ -217,7 +231,7 @@ class ChristmasSnow {
       this.readLedges();
       this.lastLayout = time;
     }
-    const limit = width <= 600 ? 5 : 9;
+    const limit = width <= 600 ? 8 : 16;
     while (this.flakes.length < limit) this.flakes.push(this.flake());
     ctx.clearRect(0, 0, width, height);
     ctx.shadowBlur = 3;
@@ -244,11 +258,25 @@ class ChristmasSnow {
         this.flakes[i] = this.flake();
         continue;
       }
-      const float = Math.sin(time * .85 + flake.phase) * 6;
-      ctx.fillStyle = "#f4fdffe0";
+      const float = Math.sin(time * .85 + flake.phase) * 8;
+      const x = (ledge?.x ?? flake.x) + float;
       ctx.beginPath();
-      ctx.arc((ledge?.x ?? flake.x) + float, flake.y, flake.size, 0, TAU);
-      ctx.fill();
+      if (flake.crystal) {
+        const size = flake.size * 1.5;
+        const rotation = flake.phase + time * .28;
+        for (let ray = 0; ray < 6; ray++) {
+          const angle = ray * TAU / 6 + rotation;
+          ctx.moveTo(x, flake.y);
+          ctx.lineTo(x + Math.cos(angle) * size, flake.y + Math.sin(angle) * size);
+        }
+        ctx.strokeStyle = "#edfaffcc";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#f4fdffe0";
+        ctx.arc(x, flake.y, flake.size, 0, TAU);
+        ctx.fill();
+      }
     }
     ctx.shadowBlur = 0;
   }

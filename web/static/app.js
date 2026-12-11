@@ -748,16 +748,10 @@ function renderCase(data) {
 function evidencePanel() {
   return `<section class="panel result-evidence" aria-labelledby="evidence-title">
     <dad-energy class="energy-banner" aria-hidden="true"></dad-energy>
-    <h2 id="evidence-title">Mô hình làm được gì?</h2>
-    <p>Nhóm dùng lịch sử tương tác để xếp gợi ý và đối chiếu với sản phẩm thực tế của mỗi hồ sơ.</p>
-    <ol class="evidence-flow" aria-label="Sơ đồ luồng thực nghiệm">
-      <li><strong>Dữ liệu</strong><span>Lịch sử tương tác và thông tin sản phẩm</span></li>
-      <li><strong>H1 · H2 · H3</strong><span>H1 học thứ tự và thời gian. H2 xét quan hệ và nội dung. H3 thử phối hợp điểm.</span></li>
-      <li><strong>Top 10</strong><span>Kiểm tra sản phẩm thực tế có nằm trong 10 vị trí đầu.</span></li>
-    </ol>
+    <h2 id="evidence-title">Ảnh và kết quả thực nghiệm</h2>
     <section class="evidence-case" aria-labelledby="evidence-case-title">
       <div class="evidence-case-head">
-        <div><h3 id="evidence-case-title">Một dự đoán được chấm thế nào?</h3><p>Cùng một hồ sơ và sản phẩm thực tế cho cả ba hướng.</p></div>
+        <h3 id="evidence-case-title">Bảng dự đoán bằng ảnh</h3>
         <div class="evidence-case-controls">
           <label for="evidence-protocol">Tập ứng viên</label>
           <select id="evidence-protocol">${protocolOptions("full_catalog")}</select>
@@ -771,21 +765,6 @@ function evidencePanel() {
       <div id="evidence-case-body" aria-live="polite" aria-busy="true"></div>
     </section>
     <div id="trained-evidence-slot"></div>
-    <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
-    <details class="evidence-guide">
-      <summary>Cách dùng từng chức năng</summary>
-      <dl>
-        <dt>Chạy mô hình</dt><dd>Chọn H1, H2, H3 hoặc Tất cả. Chọn phạm vi, mở ca trúng/chưa trúng hoặc nhập mã hồ sơ trong Tùy chọn nâng cao.</dd>
-        <dt>Đọc chỉ số</dt><dd><strong>Tỷ lệ trúng</strong> đếm ca có mục tiêu trong Top 10. <strong>Điểm thứ hạng</strong> cho điểm cao hơn nếu mục tiêu đứng gần đầu. <strong>Độ phủ</strong> cho biết có bao nhiêu phần danh mục được gợi ý.</dd>
-        <dt>Kiểm chứng kết quả</dt><dd>Đọc lịch sử, mã sản phẩm mục tiêu và danh sách 10 món. Dùng bảng CSV bên dưới để đối chiếu số liệu toàn tập. Xem giới hạn của dữ liệu ở mục Nhận xét và cải tiến.</dd>
-        <dt>Dùng trong cửa hàng</dt><dd>Ở Cửa hàng thử, chọn hồ sơ rồi xem gợi ý H3, thêm giỏ và tạo đơn mô phỏng. Trang Tìm sản phẩm hỗ trợ tìm theo tên, nhóm hoặc xem các món cùng nhóm.</dd>
-      </dl>
-      <div class="hero-actions"><a href="#method">Dữ liệu và cấu hình mô hình</a><a href="#discussion">Nhận xét và cải tiến</a><a href="#store">Cửa hàng thử</a></div>
-    </details>
-    <div class="evidence-notes">
-      <div><h3>Dùng được vào đâu?</h3><p>Xếp danh sách ứng viên, xem thứ hạng từng sản phẩm và kiểm tra một ca tìm trúng hoặc chưa trúng để hiểu cách chấm.</p><a href="#experiment">Mở ví dụ thực nghiệm</a></div>
-      <div><h3>Ứng dụng cho khách mới</h3><p>Khách có thể tìm theo tên, nhóm hàng hoặc một món quan tâm. Mục món liên quan dùng nhóm hàng và từ trong tên sản phẩm. H3 theo hồ sơ nghiên cứu nằm ở cửa hàng thử.</p><a href="/shop">Mở danh mục sản phẩm</a></div>
-    </div>
   </section>`;
 }
 
@@ -822,7 +801,6 @@ function bindEvidenceCase() {
       const prediction = comparison.directions.map((direction) => ({
         direction, result: data.results.find(({ model }) => model === direction.model),
       }));
-      const h3 = data.results.find((result) => result.model === "h3");
       next.disabled = profiles.length < 2;
       body.innerHTML = `
         <div class="evidence-target">
@@ -831,6 +809,27 @@ function bindEvidenceCase() {
           <p>${h(data.profile_id)} · ${num(data.history.length)} tương tác trước đó · ${num(data.candidate_count)} ứng viên · Mã ${h(data.target.item_id)}</p></div>
         </div>
         ${data.fallback ? '<p class="evidence-case-note">Hồ sơ chưa có lịch sử. Ba hướng dùng chung điểm độ phổ biến cho ca này.</p>' : ""}
+        <div class="evidence-models">${prediction.map(({ direction, result }) => {
+          const outsideLearned = !result.target_in_learned_output && !result.uses_fallback;
+          return `<article class="evidence-model" data-case-result="${h(direction.id)}">
+            <header><strong>${h(direction.id.toUpperCase())}</strong><span>Gợi ý số 1</span></header>
+            <figure class="evidence-leader">
+              ${productPhoto(result.top10[0])}
+              <figcaption title="${h(result.top10[0].title)}">${h(result.top10[0].title)}</figcaption>
+            </figure>
+            <p class="evidence-rank"><strong>Mục tiêu: hạng ${num(result.rank)}</strong><span>${result.hit10 ? "Trúng Top 10" : "Ngoài Top 10"}</span></p>
+            <ol class="evidence-positions" aria-label="10 vị trí đầu">${Array.from({length: comparison.top_k}, (_, i) =>
+              `<li${i + 1 === result.rank ? ` class="target-position" aria-label="Hạng ${i + 1}, sản phẩm thực tế"` : ""}>${i + 1}</li>`
+            ).join("")}</ol>
+            <details><summary>Xem 10 món gợi ý</summary>
+            <p class="evidence-case-note">${h(result.name)} · NDCG ${decimal(result.ndcg10)}${outsideLearned ? " · Mục tiêu ngoài bộ sản phẩm đã học" : ""}</p>
+            <ol class="evidence-items">${result.top10.map((item) =>
+              `<li${item.is_target ? ' class="target-item"' : ""}><div>${productPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}<small>Mã ${h(item.item_id)} · Điểm ${decimal(item.score)}</small></span></div></li>`
+            ).join("")}</ol></details>
+          </article>`;
+        }).join("")}</div>
+        <details class="evidence-history">
+          <summary>Đối chiếu bằng bảng</summary>
         <div class="table-wrap prediction-table">
           <table class="metrics-table">
             <caption>Bảng dự đoán · ${h(data.profile_id)}</caption>
@@ -838,30 +837,12 @@ function bindEvidenceCase() {
             <tbody>${prediction.map(({ direction, result }) => {
               const first = result.top10[0];
               return `<tr><th scope="row">${h(direction.id.toUpperCase())}</th>
-                <td><div class="prediction-product">${productPhoto(first)}<span>${h(first.title)}</span></div></td>
+                <td><div class="prediction-product"><span>${h(first.title)}</span></div></td>
                 <td><strong>${num(result.rank)}</strong><small>${result.hit10 ? "Trúng Top 10" : "Ngoài Top 10"}</small></td></tr>`;
             }).join("")}</tbody>
           </table>
         </div>
-        <div class="evidence-models">${prediction.map(({ direction, result }) => {
-          const outsideLearned = !result.target_in_learned_output && !result.uses_fallback;
-          return `<article class="evidence-model" data-case-result="${h(direction.id)}">
-            <header><strong>${h(direction.id.toUpperCase())}</strong><span>${h(result.name)}</span></header>
-            <p class="evidence-rank"><strong>Hạng ${num(result.rank)}</strong><span>${result.hit10 ? "Trúng Top 10" : "Ngoài Top 10"}</span></p>
-            ${outsideLearned ? '<p class="evidence-case-note">Mục tiêu ngoài bộ sản phẩm mô hình đã học.</p>' : ""}
-            <ol class="evidence-positions" aria-label="10 vị trí đầu">${Array.from({length: comparison.top_k}, (_, i) =>
-              `<li${i + 1 === result.rank ? ` class="target-position" aria-label="Hạng ${i + 1}, sản phẩm thực tế"` : ""}>${i + 1}</li>`
-            ).join("")}</ol>
-            <details><summary>Xem 10 món gợi ý</summary>
-            <p class="evidence-case-note"><strong>Điểm thứ hạng của ca:</strong> ${decimal(result.ndcg10)}. Điểm từng món dùng để xếp thứ tự trong mô hình này.</p>
-            <ol class="evidence-items">${result.top10.map((item) =>
-              `<li${item.is_target ? ' class="target-item"' : ""}><div>${productPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}<small>Mã ${h(item.item_id)} · Điểm ${decimal(item.score)}</small></span></div></li>`
-            ).join("")}</ol></details>
-          </article>`;
-        }).join("")}</div>
-        <p class="evidence-case-note"><strong>Cách đọc.</strong> ${h3.hit10
-          ? `Ô số ${num(h3.rank)} sáng lên vì H3 xếp sản phẩm thực tế ở vị trí đó.`
-          : `H3 xếp sản phẩm thực tế ở hạng ${num(h3.rank)}, ngoài 10 vị trí được tính trúng.`} Xem biểu đồ bên dưới để đọc kết quả toàn tập.</p>
+        </details>
         <details class="evidence-history">
           <summary>Xem lịch sử trước dự đoán (${num(data.history.length)} tương tác)</summary>
           <p class="evidence-case-note">Lịch sử chỉ gồm tương tác trước mốc kiểm tra. Dữ liệu hiện chưa xác minh đơn vị của mốc thời gian.</p>
@@ -898,49 +879,12 @@ function bindEvidenceCase() {
   load();
 }
 
-async function loadEvidence(generation) {
-  const chart = $("#evidence-chart");
-  try {
-    const protocols = ["full_catalog", "sampled100"];
-    const datasets = await Promise.all(protocols.map(async (protocol) => {
-      const [comparison, metrics] = await Promise.all([getDirectionComparison(protocol), getMetrics(protocol, "all")]);
-      const reference = metrics.rows.find((row) => row.model === "content");
-      return { ...comparison, reference };
-    }));
-    if (generation !== state.generation || !chart.isConnected) return;
-    const maxRate = Math.max(...datasets.flatMap(({ directions, users, reference }) => [
-      reference.recall10, ...directions.map(({ hits }) => hits / users),
-    ]));
-    const scale = Math.min(1, Math.max(.1, Math.ceil(maxRate * 10) / 10));
-    chart.innerHTML = `<h3>Kết quả trên toàn bộ tập kiểm tra</h3>
-      <p>Cùng đánh giá trên ${num(datasets[0].users)} ca. H1 và H2 dùng mô hình đại diện của từng hướng. Hai phạm vi có số ứng viên khác nhau. Các thanh dùng chung thang 0–${pct(scale)}.</p>
-      <div class="evidence-charts">${datasets.map((data, i) => {
-        const rows = [
-          ...data.directions.map(({ id, hits }) => ({ id: id.toUpperCase(), hits })),
-          { id: "Đối chứng nội dung", hits: data.reference.hits10 },
-        ];
-        return `<figure><figcaption>${i === 0 ? "Toàn bộ danh mục" : "100 ứng viên cố định"} · ${num(data.candidate_count)} món/ca</figcaption>
-          <ul>${rows.map(({ id, hits }) => `<li><div><span>${h(id)}</span><strong>${num(hits)}/${num(data.users)} · ${pct(hits / data.users)}</strong></div>
-          <span class="evidence-track" aria-hidden="true"><span style="width:${Math.min(100, 100 * hits / data.users / scale)}%"></span></span></li>`).join("")}</ul></figure>`;
-      }).join("")}</div>
-      <p><strong>Kết luận.</strong> ${datasets.every((data) => data.directions.find(({ id }) => id === "h3").hits === data.reference.hits10)
-        ? "H3 và đối chứng nội dung có cùng số ca tìm trúng ở cả hai phạm vi. Kết quả hiện tại chưa cho thấy việc kết hợp làm tăng tỷ lệ trúng Top 10."
-        : "Đọc riêng chênh lệch giữa H3 và đối chứng nội dung trong từng phạm vi. Tỷ lệ trúng Top 10 đo hiệu quả xếp hạng trên dữ liệu kiểm tra."}</p>`;
-  } catch (error) {
-    if (chart.isConnected) {
-      chart.innerHTML = errorBlock(error);
-      const retry = $("button", chart);
-      if (retry) retry.onclick = () => loadEvidence(generation);
-    }
-  }
-}
-
 async function results() {
   const generation = state.generation;
   $("#main").innerHTML =
     heading(
       "Kết quả thực nghiệm",
-      "Mỗi người dùng có một sản phẩm thực tế để đối chiếu. Dự đoán tìm trúng khi sản phẩm đó nằm trong 10 gợi ý đầu.",
+      "Ảnh dự đoán, nhật ký huấn luyện và số liệu kiểm tra.",
     ) +
     `${evidencePanel()}${pageGuide("results")}<div class="result-controls"><div><label for="metrics-protocol">Phạm vi đánh giá</label><select id="metrics-protocol">${protocolOptions(state.protocol)}</select></div><div><label for="metrics-cohort">Nhóm sản phẩm thực tế</label><select id="metrics-cohort">${options(
       [
@@ -958,7 +902,6 @@ async function results() {
     journal.ontoggle = null;
     loadTrainingJournal();
   };
-  loadEvidence(generation);
   const update = async () => {
     const protocol = $("#metrics-protocol").value,
       cohort = $("#metrics-cohort").value;
@@ -1186,6 +1129,12 @@ async function methodology() {
       <div><h2 id="training-title">Nhật ký huấn luyện</h2><p>Nguồn <code>artifacts/training.csv</code> · Lần chạy ${h(b.run_id)}</p></div>
       <div><label for="training-model">Mô hình</label><select id="training-model" disabled></select></div>
     </div>
+    <figure class="recorded-training">
+      <a href="/static/evidence/training-validation.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ huấn luyện">
+        <img src="/static/evidence/training-validation.png" alt="NDCG xác thực theo từng vòng của H1 M1, M2, M3 và H2" width="1204" height="728" loading="lazy">
+      </a>
+      <figcaption>Vẽ từ nhật ký huấn luyện đã lưu.</figcaption>
+    </figure>
     <div id="training-log" aria-live="polite">${loading()}</div>
     <p class="table-caption">Chọn H1 hoặc H2 để xem từng vòng. Chọn mục trọng số H2 hoặc H3 để xem các cấu hình đã thử trên tập xác thực.</p>
     <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="#results/trained">Xem dự án đã huấn luyện</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
@@ -1255,6 +1204,9 @@ function renderWeightSelection(direction, { rows, chosen }) {
   return `<p><strong>${direction.toUpperCase()} · ${num(rows.length)} cấu hình đã thử.</strong>
     ${h3 ? "H3 phối hợp điểm của các nhánh. Dòng được chọn lấy từ cấu hình dự án đã lưu."
       : "Nhóm thử các cách phối hợp điểm đồ thị và nội dung trên tập xác thực."}</p>
+    ${h3 ? `<figure class="recorded-training"><a href="/static/evidence/h3-validation.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ thử trọng số H3">
+      <img src="/static/evidence/h3-validation.png" alt="NDCG xác thực của từng bộ trọng số H3, có đánh dấu cấu hình được chọn" width="1204" height="623" loading="lazy">
+    </a><figcaption>Nguồn <code>artifacts/h3_selection.csv</code></figcaption></figure>` : ""}
     <div class="table-wrap"><table class="metrics-table">
       <thead><tr>${columns.map(([, label]) => `<th scope="col">${label}</th>`).join("")}
         <th scope="col">NDCG xác thực</th><th scope="col">Cấu hình</th></tr></thead>

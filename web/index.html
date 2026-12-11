@@ -49,9 +49,8 @@
         <section class="landing-hero" aria-labelledby="landing-title">
           <dad-energy class="energy-banner" aria-hidden="true"></dad-energy>
           <div class="landing-copy">
-            <span class="winter-note">Mùa Giáng sinh</span>
             <h1 id="landing-title" tabindex="-1">Gợi ý sản phẩm làm đẹp</h1>
-            <p>Thử cách cửa hàng gợi ý sản phẩm từ Amazon All Beauty, hoặc so sánh khả năng tìm trúng của ba hướng nghiên cứu.</p>
+            <p>Xem ảnh sản phẩm, thử gợi ý và đối chiếu kết quả của H1–H3.</p>
             <div class="landing-actions">
               <a class="btn" href="#experiment">Chạy thử mô hình</a>
               <a class="btn btn-outline" href="/shop">Tìm sản phẩm</a>
@@ -86,7 +85,7 @@
           <a href="#method/h1"><strong>Mô hình H1–H3</strong><span>Đầu vào → xử lý → kết quả</span></a>
           <a href="#results/prediction"><strong>Bảng dự đoán thực tế</strong><span>Ảnh sản phẩm và thứ hạng</span></a>
           <a href="#method/training"><strong>Nhật ký huấn luyện</strong><span>Điểm và sai số đã lưu theo từng vòng</span></a>
-          <a href="#results/trained"><strong>Dự án đã huấn luyện</strong><span>Bảng so sánh và mã kiểm chứng</span></a>
+          <a href="#results/trained"><strong>Dự án đã huấn luyện</strong><span>Biểu đồ từ kết quả đã lưu</span></a>
         </nav>
         <div class="landing-demo">
           <p id="demo-step">Chọn một hướng nghiên cứu để bắt đầu.</p>
@@ -101,17 +100,17 @@
           <div class="landing-models">
             <article class="landing-card">
               <h3>H1. Tuần tự và thời gian</h3>
-              <p>Đọc chuỗi sản phẩm đã tương tác. M1 học thứ tự bằng GRU4Rec, M2 thêm khoảng cách giữa các lượt và M3 giảm trọng số của các tương tác cũ.</p>
+              <p>Dùng thứ tự và thời gian tương tác để gợi ý.</p>
               <a href="#method/h1">Xem cấu trúc H1</a>
             </article>
             <article class="landing-card">
               <h3>H2. Đồ thị và nội dung</h3>
-              <p>Dùng LightGCN học từ liên kết giữa người dùng và sản phẩm. Đặc trưng từ tiêu đề sản phẩm được biểu diễn bằng TF-IDF và SVD.</p>
+              <p>Dùng liên kết người dùng và nội dung sản phẩm.</p>
               <a href="#method/h2">Xem cấu trúc H2</a>
             </article>
             <article class="landing-card">
               <h3>H3. Tích hợp H1 và H2</h3>
-              <p>Thử phối hợp điểm từ các hướng bằng trọng số chọn trên tập xác thực. Cấu hình hiện tại cho kết quả trùng với mốc đối chứng nội dung.</p>
+              <p>Thử kết hợp điểm từ H1, H2 và độ phổ biến.</p>
               <a href="#method/h3">Xem cấu trúc H3</a>
             </article>
           </div>
@@ -120,21 +119,20 @@
           <div>
             <h2 id="intro-guide-title">Thử trong 3 bước</h2>
             <ol>
-              <li>Chọn H1, H2, H3 hoặc Tất cả để xem kết quả từng hướng.</li>
-              <li>Chọn Toàn bộ danh mục để xếp hạng trên 2.934 sản phẩm. Bạn cũng có thể thử với 100 ứng viên cố định.</li>
-              <li>Bấm Xem ví dụ tìm trúng hoặc Xem ví dụ chưa tìm trúng. Web tự chọn ví dụ và hiển thị thứ hạng của sản phẩm thực tế.</li>
+              <li>Chọn H1, H2, H3 hoặc Tất cả.</li>
+              <li>Chọn toàn danh mục hoặc 100 ứng viên.</li>
+              <li>Mở ca tìm trúng hoặc chưa trúng.</li>
             </ol>
-            <p>Ứng dụng xếp hạng từ điểm đã lưu sau huấn luyện.</p>
             <div class="landing-actions">
               <a class="btn" href="#experiment">Thử một hướng</a>
               <a class="btn btn-outline" href="#store">Thử đặt hàng</a>
             </div>
           </div>
           <article class="landing-evidence">
-            <h3>Đọc kết quả toàn tập</h3>
-            <p><strong>Recall@10</strong> là tỷ lệ hồ sơ có sản phẩm thực tế trong Top 10. <strong>NDCG@10</strong> cho điểm cao hơn khi sản phẩm đó đứng gần đầu danh sách.</p>
-            <p>Trong lần chạy trên toàn danh mục, H3 và mốc đối chứng nội dung cùng tìm trúng <strong>22 trên 646 hồ sơ</strong>. Lần chạy này chưa cho thấy lợi ích tăng thêm từ việc tích hợp.</p>
-            <a href="#results">Xem dự đoán và bảng đánh giá</a>
+            <h3>Kết quả trên tập kiểm tra</h3>
+            <a href="#results/trained" class="landing-chart-link" aria-label="Mở kết quả và biểu đồ huấn luyện">
+              <img src="/static/evidence/recall-comparison.png" alt="Tỷ lệ trúng Top 10 của H1–H3 và đối chứng" width="1204" height="728" loading="lazy">
+            </a>
           </article>
         </section>
       </main>
@@ -218,12 +216,27 @@
       <section id="trained-evidence" class="trained-evidence" aria-labelledby="trained-title">
         <h3 id="trained-title">Dự án đã huấn luyện</h3>
         <p>Mã lần chạy <strong>__TRAINING_RUN_ID__</strong> · Bảng kết quả đã lưu của dự án</p>
-        <h4>Kết quả kiểm tra H1–H3 và đối chứng</h4>
-        <p class="table-caption">Nguồn <code>artifacts/web/metrics.csv</code></p>
-        <div class="proof-table table-wrap" role="region" aria-label="Bảng đánh giá đã lưu" tabindex="0">__COMPARISON_OUTPUT__</div>
-        <h4>Kết quả huấn luyện theo mô hình</h4>
-        <p class="table-caption">Nguồn <code>artifacts/training.csv</code></p>
-        <div class="proof-table table-wrap" role="region" aria-label="Bảng huấn luyện đã lưu" tabindex="0">__TRAINING_OUTPUT__</div>
+        <div class="recorded-charts">
+          <figure>
+            <a href="/static/evidence/recall-comparison.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ tỷ lệ tìm trúng">
+              <img src="/static/evidence/recall-comparison.png" alt="Số ca trúng Top 10 của H1, H2, H3 và đối chứng trên toàn danh mục và trên 100 ứng viên" width="1204" height="728" loading="lazy">
+            </a>
+            <figcaption>Tập kiểm tra · <a href="/api/export/metrics.csv">CSV kết quả</a></figcaption>
+          </figure>
+          <figure>
+            <a href="/static/evidence/training-validation.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ huấn luyện">
+              <img src="/static/evidence/training-validation.png" alt="NDCG xác thực ở từng vòng của H1 M1, M2, M3 và H2; chấm lớn đánh dấu điểm cao nhất" width="1204" height="728" loading="lazy">
+            </a>
+            <figcaption>Tập xác thực · <a href="/api/export/training.csv">CSV từng vòng</a></figcaption>
+          </figure>
+        </div>
+        <details class="disclosure">
+          <summary>Xem bảng số liệu của hai biểu đồ</summary>
+          <h4>Kết quả kiểm tra H1–H3 và đối chứng</h4>
+          <div class="proof-table table-wrap" role="region" aria-label="Bảng đánh giá đã lưu" tabindex="0">__COMPARISON_OUTPUT__</div>
+          <h4>Kết quả huấn luyện theo mô hình</h4>
+          <div class="proof-table table-wrap" role="region" aria-label="Bảng huấn luyện đã lưu" tabindex="0">__TRAINING_OUTPUT__</div>
+        </details>
         <details id="trained-journal" class="disclosure">
           <summary>Xem nhật ký gốc từng vòng</summary>
           <div class="training-picker">
