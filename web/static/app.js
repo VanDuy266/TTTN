@@ -770,6 +770,7 @@ function evidencePanel() {
       <div id="evidence-case-body" aria-live="polite" aria-busy="true"></div>
     </section>
     <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
+    <div class="hero-actions"><a href="/ket-qua-notebook">Xem bảng và mã notebook</a></div>
     <details class="evidence-guide">
       <summary>Cách dùng từng chức năng</summary>
       <dl>
@@ -817,6 +818,9 @@ function bindEvidenceCase() {
         }),
       });
       if (!body.isConnected || request !== version) return;
+      const prediction = comparison.directions.map((direction) => ({
+        direction, result: data.results.find(({ model }) => model === direction.model),
+      }));
       const h3 = data.results.find((result) => result.model === "h3");
       next.disabled = profiles.length < 2;
       body.innerHTML = `
@@ -826,8 +830,19 @@ function bindEvidenceCase() {
           <p>${h(data.profile_id)} · ${num(data.history.length)} tương tác trước đó · ${num(data.candidate_count)} ứng viên · Mã ${h(data.target.item_id)}</p></div>
         </div>
         ${data.fallback ? '<p class="evidence-case-note">Hồ sơ chưa có lịch sử. Ba hướng dùng chung điểm độ phổ biến cho ca này.</p>' : ""}
-        <div class="evidence-models">${comparison.directions.map((direction) => {
-          const result = data.results.find(({ model }) => model === direction.model);
+        <div class="table-wrap prediction-table">
+          <table class="metrics-table">
+            <caption>Bảng dự đoán · ${h(data.profile_id)}</caption>
+            <thead><tr><th scope="col">Hướng</th><th scope="col">Món được gợi ý đầu tiên</th><th scope="col">Hạng của sản phẩm thực tế</th></tr></thead>
+            <tbody>${prediction.map(({ direction, result }) => {
+              const first = result.top10[0];
+              return `<tr><th scope="row">${h(direction.id.toUpperCase())}</th>
+                <td><div class="prediction-product">${productPhoto(first)}<span>${h(first.title)}</span></div></td>
+                <td><strong>${num(result.rank)}</strong><small>${result.hit10 ? "Trúng Top 10" : "Ngoài Top 10"}</small></td></tr>`;
+            }).join("")}</tbody>
+          </table>
+        </div>
+        <div class="evidence-models">${prediction.map(({ direction, result }) => {
           const outsideLearned = !result.target_in_learned_output && !result.uses_fallback;
           return `<article class="evidence-model" data-case-result="${h(direction.id)}">
             <header><strong>${h(direction.id.toUpperCase())}</strong><span>${h(result.name)}</span></header>
@@ -1158,7 +1173,15 @@ async function methodology() {
           .join("")}</tbody></table></details></article>`,
     )
     .join("")}</div>
-  <div class="section-heading"><div><h2>Diễn biến huấn luyện trên tập xác thực</h2><p>Các đường cong được lấy từ nhật ký huấn luyện đã lưu.</p></div></div><div id="training-charts">${loading()}</div><details class="disclosure"><summary>Điều kiện đánh giá</summary><div><p class="small">${h(data.time_status)}</p><p class="small">${h(data.metadata_status)}</p><p class="small">${h(b.protocols.full_catalog)} ${h(b.protocols.sampled100)}</p><p class="small">Cấu hình được chọn trên tập xác thực. Kết quả kiểm tra không được dùng để học lại trọng số.</p></div></details><div class="download-row" style="margin-top:18px"><a class="btn" href="/api/export/report.md">Tải báo cáo thực nghiệm</a><a class="btn btn-outline" href="/api/export/metrics.csv">Tải bảng kết quả</a></div>`;
+  <section id="training-evidence" class="panel training-evidence" aria-labelledby="training-title" tabindex="-1">
+    <div class="metrics-panel-head">
+      <div><h2 id="training-title">Nhật ký huấn luyện</h2><p>Nguồn <code>artifacts/training.csv</code> · Lần chạy ${h(b.run_id)}</p></div>
+      <div><label for="training-model">Mô hình</label><select id="training-model" disabled></select></div>
+    </div>
+    <div id="training-log" aria-live="polite">${loading()}</div>
+    <p class="table-caption">H3 phối hợp điểm của các mô hình thành phần. Xem kết quả của H3 trong bảng dự đoán.</p>
+    <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="/ket-qua-notebook">Xem đầu ra notebook</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
+  </section><details class="disclosure"><summary>Điều kiện đánh giá</summary><div><p class="small">${h(data.time_status)}</p><p class="small">${h(data.metadata_status)}</p><p class="small">${h(b.protocols.full_catalog)} ${h(b.protocols.sampled100)}</p><p class="small">Cấu hình được chọn trên tập xác thực. Kết quả kiểm tra không được dùng để học lại trọng số.</p></div></details><div class="download-row" style="margin-top:18px"><a class="btn" href="/api/export/report.md">Tải báo cáo thực nghiệm</a><a class="btn btn-outline" href="/api/export/metrics.csv">Tải bảng kết quả</a></div>`;
   $$(".model-definition").forEach((card) => {
     const head = $(".model-definition-head", card);
     const details = document.createElement("details");
@@ -1173,26 +1196,33 @@ async function methodology() {
   try {
     const data = await api("/api/training");
     if (generation !== state.generation) return;
-    const names = [...new Set(data.rows.map((r) => r.model))];
-    const max = Math.max(...data.rows.map((r) => r.val_ndcg), 0.001);
-    $("#training-charts").innerHTML = `<div class="training-grid">${names
-      .map((name) => {
-        const rows = data.rows.filter((r) => r.model === name),
-          best = Math.max(...rows.map((r) => r.val_ndcg));
-        const points = rows
-          .map(
-            (r, i) =>
-              `${8 + (i / Math.max(rows.length - 1, 1)) * 204},${95 - (r.val_ndcg / max) * 80}`,
-          )
-          .join(" ");
-        return `<div class="training-panel"><h4>${h({ "H1 base": "M1 · GRU cơ sở", "H1 gap": "M2 · Khoảng cách thời gian", "H1 decay": "M3 · Suy giảm theo thời gian", "H2 LightGCN-Text": "H2 · Đồ thị và nội dung" }[name] || name)}</h4><svg class="sparkline" viewBox="0 0 220 110" role="img" aria-label="NDCG trên tập xác thực của ${h(name)}"><path d="M8 15H212M8 55H212M8 95H212" stroke="#e7ede1" stroke-dasharray="3 3" fill="none"/><polyline points="${points}" fill="none" stroke="#6b9670" stroke-width="2"/></svg><small>Vòng huấn luyện 1–${rows.at(-1).epoch} · NDCG cao nhất ${decimal(best)}</small></div>`;
-      })
-      .join(
-        "",
-      )}</div><p class="table-caption">Các đồ thị dùng chung thang NDCG từ 0 đến ${decimal(max)}. Chỉ số trong đồ thị thuộc tập xác thực, không phải tập kiểm tra.</p>`;
+    const series = new Map();
+    for (const row of data.rows) {
+      if (!series.has(row.model)) series.set(row.model, []);
+      series.get(row.model).push(row);
+    }
+    const labels = {
+      "H1 base": "M1 · GRU cơ sở", "H1 gap": "M2 · Khoảng cách thời gian",
+      "H1 decay": "M3 · Suy giảm theo thời gian", "H2 LightGCN-Text": "H2 · Đồ thị và nội dung",
+    };
+    const picker = $("#training-model");
+    picker.innerHTML = options([...series.keys()].map((name) => [name, labels[name] || name]));
+    picker.disabled = false;
+    const renderLog = () => {
+      const rows = series.get(picker.value);
+      const best = rows.reduce((highest, row) => row.val_ndcg > highest.val_ndcg ? row : highest);
+      $("#training-log").innerHTML = `
+        <p><strong>NDCG xác thực cao nhất ${decimal(best.val_ndcg)}</strong> · Vòng ${num(best.epoch)}</p>
+        <div class="table-wrap"><table class="metrics-table">
+        <thead><tr><th scope="col">Vòng</th><th scope="col">Loss huấn luyện</th><th scope="col">NDCG xác thực</th></tr></thead>
+        <tbody>${rows.map((row) => `<tr${row === best ? ' class="best"' : ""}><td>${num(row.epoch)}</td><td>${decimal(row.loss)}</td><td>${decimal(row.val_ndcg)}</td></tr>`).join("")}</tbody>
+        </table></div>`;
+    };
+    picker.onchange = renderLog;
+    renderLog();
   } catch (err) {
     if (generation === state.generation)
-      $("#training-charts").innerHTML = errorBlock(err);
+      $("#training-log").innerHTML = errorBlock(err);
   }
 }
 function downloadCase() {
@@ -1689,11 +1719,12 @@ function render() {
     return;
   }
   state.route = Object.hasOwn(routes, route) ? route : "overview";
-  $("#view-title").textContent = routes[state.route];
+  const trainingView = state.route === "method" && direction === "training";
+  $("#view-title").textContent = trainingView ? "Nhật ký huấn luyện" : routes[state.route];
   $("#main").classList.toggle("research-workspace", state.route !== "store");
   $("#main").dataset.view = state.route;
   $$("[data-nav]").forEach((el) => {
-    if (el.dataset.nav === state.route) el.setAttribute("aria-current", "page");
+    if (el.dataset.nav === (trainingView ? "training" : state.route)) el.setAttribute("aria-current", "page");
     else el.removeAttribute("aria-current");
   });
   setMenu(false);
@@ -1707,6 +1738,12 @@ function render() {
     details.open = true;
     $("summary", details).focus({ preventScroll: true });
     card.scrollIntoView();
+  } else if (trainingView || (state.route === "results" && direction === "prediction")) {
+    const section = state.route === "method" ? $("#training-evidence") : $(".evidence-case");
+    const title = $("h2, h3", section);
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    section.scrollIntoView({ block: "start" });
   } else if (menuWasOpen || !wasInLab || document.activeElement.closest("#landing")) {
     $("#main").focus({ preventScroll: true });
   }

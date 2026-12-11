@@ -1,0 +1,210 @@
+/* The illuminated frame is separate so the transparent logo keeps its original colours. */
+:root {
+  --logo-led-teal: #008775;
+  --logo-led-aqua: #51dcc1;
+  --logo-led-gold: #b96c11;
+  --logo-led-shimmer: #fff5ce;
+  --logo-led-halo: #18b99850;
+  --logo-led-surface: #f6f8f5;
+}
+
+:root[data-theme="dark"] {
+  --logo-led-teal: #32deb9;
+  --logo-led-aqua: #9affed;
+  --logo-led-gold: #ffc378;
+  --logo-led-shimmer: #fff7d6;
+  --logo-led-halo: #38f3c974;
+  --logo-led-surface: #1b2a23;
+}
+
+.logo-led {
+  position: relative;
+  isolation: isolate;
+  place-items: center;
+  flex: none;
+  width: max-content;
+  max-width: 100%;
+  padding: 5px;
+  border-radius: 50%;
+  background-color: var(--logo-led-surface);
+  box-shadow: 0 0 11px var(--logo-led-halo), 0 4px 22px var(--logo-led-halo);
+  transition: box-shadow .25s ease;
+}
+
+.logo-led:not(.lab-mobile-logo) { display: inline-grid }
+.logo-led img { display: block; object-fit: contain }
+.logo-led.lab-mobile-logo { padding: 3px }
+
+.logo-led::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from -30deg,
+    var(--logo-led-gold),
+    var(--logo-led-shimmer) 12%,
+    var(--logo-led-aqua) 23%,
+    var(--logo-led-teal) 43%,
+    #8da8e8 65%,
+    var(--logo-led-gold) 95%
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: dad-logo-orbit 6s linear infinite;
+}
+
+.logo-led::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 4px;
+  border: 1px solid var(--logo-led-halo);
+  border-radius: inherit;
+}
+
+a:is(:hover, :focus-visible) > .logo-led {
+  box-shadow: 0 0 0 2px var(--logo-led-halo), 0 0 19px var(--logo-led-halo), 0 5px 28px var(--logo-led-halo);
+}
+
+@keyframes dad-logo-orbit { to { rotate: 1turn } }
+
+:where(.landing-header,.topbar,.shop-header) {
+  background-color: var(--paper);
+}
+
+:is(.landing-header,.topbar,.shop-header)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--logo-led-aqua), var(--logo-led-shimmer), transparent)
+    left / 30% 100% no-repeat;
+  animation: dad-header-glint 4s ease-in-out 3 both;
+}
+
+.landing-header { position: relative }
+
+@keyframes dad-header-glint {
+  0% { background-position: left; opacity: 0 }
+  22%, 75% { opacity: .9 }
+  100% { background-position: right; opacity: 0 }
+}
+
+:is(.landing-card,.evidence-model) {
+  transition: border-color .24s ease, box-shadow .24s ease;
+}
+
+:is(.landing-card,.evidence-model):is(:hover,:focus-within) {
+  border-color: var(--logo-led-teal);
+  box-shadow: 0 0 18px var(--logo-led-halo);
+}
+
+.shop-header .top .brand img { background: transparent }
+
+@media (max-width: 800px) {
+  .logo-led.lab-mobile-logo { display: grid; flex-basis: auto }
+}
+
+@media (max-width: 650px) {
+  .shop-header .top {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: .5rem;
+  }
+  .shop-header .top nav { justify-content: flex-end }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-led::before { animation: none }
+  :is(.landing-header,.topbar,.shop-header)::after { animation: none; display: none }
+  .logo-led, :is(.landing-card,.evidence-model) { transition: none }
+}
+
+.dad-snow {
+  --flake: #259e9699;
+  --flake-small: #4f8cbe90;
+  position: fixed;
+  z-index: 15;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg,#000,#0009 14%,#0003 36%,#0003 64%,#0009 86%,#000);
+}
+
+[data-theme="dark"] .dad-snow {
+  --flake: #e3fffae8;
+  --flake-small: #a1d6fcad;
+}
+
+.dad-snow::before,.dad-snow::after {
+  content: "";
+  position: absolute;
+  inset: -300px 0 0;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+.dad-snow::before {
+  background-image:
+    radial-gradient(circle at 17px 23px,var(--flake) 2px,transparent 3px),
+    radial-gradient(circle at 118px 62px,var(--flake) 1.5px,transparent 2.7px),
+    radial-gradient(circle at 57px 140px,var(--flake) 2px,transparent 3.5px),
+    radial-gradient(circle at 174px 193px,var(--flake) 1.2px,transparent 2.5px),
+    radial-gradient(circle at 93px 266px,var(--flake) 2.3px,transparent 3.5px);
+  background-size: 220px 300px;
+  animation: dad-snow-near 9s linear infinite;
+}
+
+.dad-snow::after {
+  background-image:
+    radial-gradient(circle at 23px 110px,var(--flake-small) 1px,transparent 2px),
+    radial-gradient(circle at 151px 30px,var(--flake-small) 1.4px,transparent 2.7px),
+    radial-gradient(circle at 92px 92px,var(--flake-small) 1px,transparent 2.3px),
+    radial-gradient(circle at 132px 177px,var(--flake-small) 1.2px,transparent 2.4px);
+  background-size: 180px 210px;
+  animation: dad-snow-far 13s linear infinite;
+}
+
+@keyframes dad-snow-near { to { background-position: 220px 300px } }
+@keyframes dad-snow-far { to { background-position: -180px 210px } }
+
+.logo-led { animation: dad-logo-halo 3s ease-in-out infinite }
+@keyframes dad-logo-halo {
+  50% { box-shadow: 0 0 16px var(--logo-led-halo), 0 2px 29px var(--logo-led-halo) }
+}
+
+.landing-proof {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+  margin-block: 16px;
+}
+
+.landing-proof a {
+  display: grid;
+  gap: 3px;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--logo-led-teal);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 12px var(--logo-led-halo);
+}
+
+.landing-proof a:is(:hover,:focus-visible) { border-color: var(--logo-led-gold); box-shadow: 0 0 19px var(--logo-led-halo) }
+.landing-proof span { color: var(--muted); font-size: .87rem }
+
+@media (max-width: 600px) {
+  .landing-proof { grid-template-columns: 1fr }
+  .dad-snow { mask-image: linear-gradient(90deg,#000,#0004 24%,#0003 65%,#000) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dad-snow { display: none }
+  .logo-led { animation: none }
+}

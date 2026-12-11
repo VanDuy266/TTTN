@@ -18,14 +18,18 @@
     <link rel="stylesheet" href="/static/style.css?v=__ASSET_VERSION__" />
     <link rel="stylesheet" href="/static/landing.css?v=__ASSET_VERSION__" />
     <link rel="stylesheet" href="/static/theme.css?v=__ASSET_VERSION__" />
+    <link rel="stylesheet" href="/static/led.css?v=__ASSET_VERSION__" />
     <script type="module" src="/static/app.js?v=__ASSET_VERSION__"></script>
   </head>
   <body>
+    <div class="dad-snow" aria-hidden="true"></div>
     <div class="landing" id="landing">
       <header class="landing-header">
         <div class="landing-nav landing-width">
           <a class="landing-brand" href="#" aria-label="DAD, trang giới thiệu">
-            <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="" width="64" height="64" />
+            <span class="logo-led">
+              <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="" width="64" height="64" />
+            </span>
           </a>
           <nav aria-label="Điều hướng giới thiệu">
             <a href="/shop">Tìm sản phẩm</a>
@@ -48,7 +52,7 @@
             <div class="landing-actions">
               <a class="btn" href="#experiment">Chạy thử mô hình</a>
               <a class="btn btn-outline" href="/shop">Tìm sản phẩm</a>
-              <a class="btn btn-outline" href="#results">Xem dự đoán và biểu đồ</a>
+              <a class="btn btn-outline" href="#results/prediction">Bảng dự đoán</a>
             </div>
           </div>
           <figure class="landing-visual">
@@ -75,6 +79,12 @@
             <figcaption>Ảnh sản phẩm trong danh mục Amazon All Beauty</figcaption>
           </figure>
         </section>
+        <nav class="landing-proof" aria-label="Mở kết quả đã thực hiện">
+          <a href="#method/h1"><strong>Mô hình H1–H3</strong><span>Đầu vào → xử lý → kết quả</span></a>
+          <a href="#results/prediction"><strong>Bảng dự đoán thực tế</strong><span>Ảnh sản phẩm và thứ hạng</span></a>
+          <a href="#method/training"><strong>Nhật ký huấn luyện</strong><span>Điểm và sai số đã lưu theo từng vòng</span></a>
+          <a href="/ket-qua-notebook"><strong>Bảng từ notebook</strong><span>So sánh mô hình và tệp mã đã chạy</span></a>
+        </nav>
         <div class="landing-demo">
           <p id="demo-step">Chọn một hướng nghiên cứu để bắt đầu.</p>
         </div>
@@ -134,12 +144,15 @@
       <a class="skip" href="#main">Đến nội dung chính</a>
       <aside class="sidebar" id="sidebar">
         <a class="brand dad-brand" href="#" aria-label="DAD, trang giới thiệu">
-          <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="" width="108" height="108" />
+          <span class="logo-led">
+            <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="" width="108" height="108" />
+          </span>
         </a>
         <nav aria-label="Điều hướng chính">
           <h2 class="sidebar-group">Thử nghiệm</h2>
           <a href="#overview" data-nav="overview">Tổng quan</a>
           <a href="#method" data-nav="method">Dữ liệu và mô hình</a>
+          <a href="#method/training" data-nav="training">Nhật ký huấn luyện</a>
           <a href="#experiment" data-nav="experiment">Chạy mô hình</a>
           <a href="#results" data-nav="results">Đánh giá mô hình</a>
           <a href="#discussion" data-nav="discussion">Nhận xét và cải tiến</a>
@@ -173,7 +186,9 @@
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <img class="brand-logo lab-mobile-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="DAD" width="36" height="36" />
+          <span class="logo-led lab-mobile-logo">
+            <img class="brand-logo" src="/static/dad-logo-transparent.png?v=__ASSET_VERSION__" alt="DAD" width="36" height="36" />
+          </span>
           <span id="view-title">Thử nghiệm mô hình</span>
           <div class="header-actions">
             <button type="button" class="btn btn-outline btn-small" data-theme-toggle aria-pressed="false">Nền tối</button>

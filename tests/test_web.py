@@ -116,6 +116,21 @@ class ResearchWebTests(unittest.TestCase):
         empty=next(p for p in self.lab.profiles if p['fallback'])
         result=self.client.post('/api/experiments',json={'profile_id':empty['profile']}).json()
         self.assertTrue(all(r['uses_fallback'] for r in result['results']))
+    def test_web_shows_the_saved_notebook_outputs(self):
+        downloaded = self.client.get("/api/export/verification.ipynb")
+        self.assertEqual(downloaded.status_code, 200)
+        notebook = downloaded.json()
+        page = self.client.get("/ket-qua-notebook")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(notebook["metadata"]["dad_run_id"], page.text)
+        for cell_id in ("training-summary", "comparison-summary"):
+            cell = next(cell for cell in notebook["cells"] if cell["id"] == cell_id)
+            self.assertGreater(cell["execution_count"], 0)
+            self.assertIn("".join(cell["outputs"][0]["data"]["text/html"]), page.text)
+        training = self.client.get("/api/export/training.csv")
+        self.assertEqual(training.content, (ROOT / "artifacts/training.csv").read_bytes())
+        self.assertIn("/static/led.css?", self.client.get("/shop").text)
+
     def test_exports_training_and_api_documentation(self):
         response=self.client.get('/api/export/metrics.csv');self.assertEqual(response.status_code,200)
         self.assertEqual(len(list(csv.DictReader(io.StringIO(response.text)))),48)

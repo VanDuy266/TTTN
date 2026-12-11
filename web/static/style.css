@@ -4494,3 +4494,30 @@ input::placeholder {
   .evidence-guide dl { grid-template-columns: 1fr; gap: 4px }
   .evidence-guide dd { margin-bottom: 9px }
 }
+
+.evidence-case, .training-evidence { scroll-margin-top: 80px }
+
+.prediction-table { margin-block: 12px }
+.prediction-table caption {
+  padding: 6px 10px;
+  color: var(--ink);
+  font-weight: 750;
+  text-align: left;
+}
+.prediction-table td small { display: block; color: var(--muted) }
+.prediction-product { display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere }
+.prediction-product .product-photo { width: 34px; height: 34px; flex: none }
+
+.training-evidence {
+  margin-top: 16px;
+  border-top: 3px solid var(--led-teal);
+  box-shadow: 0 0 20px var(--led-glow);
+}
+.prediction-table .metrics-table { width: 100%; min-width: 0; table-layout: fixed }
+.prediction-table .metrics-table :is(th,td) { white-space: normal; overflow-wrap: anywhere }
+.prediction-table .metrics-table thead th:first-child { width: 4.5rem }
+.prediction-table .metrics-table thead th:last-child { width: 25% }
+@media (max-width: 450px) {
+  .prediction-table .metrics-table thead th:first-child { width: 3.5rem }
+  .prediction-table .metrics-table thead th:last-child { width: 5.4rem }
+}

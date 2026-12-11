@@ -1,12 +1,12 @@
 """Research web application with an isolated retail sandbox. No Streamlit on the serving path."""
 from contextlib import asynccontextmanager
-import csv, hashlib, io, json, math, time
+import csv, hashlib, html, io, json, math, time
 from pathlib import Path
 from typing import Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from src.live_shop import LiveShop, router as live_shop_router
@@ -15,6 +15,7 @@ from src.study import evaluation_method, model_study
 
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'artifacts/web'
+NOTEBOOK=ROOT/'notebooks/kiem_chung_ket_qua.ipynb'
 
 class Experiment(BaseModel):
     profile_id:str=Field(min_length=1,max_length=32)
@@ -97,7 +98,7 @@ def lab(request):return request.app.state.lab
 @app.get('/',response_class=HTMLResponse)
 def index():
     static = ROOT / 'web/static'
-    files = [static / name for name in ('app.js', 'style.css', 'landing.css', 'theme.css')]
+    files = [static / name for name in ('app.js', 'style.css', 'landing.css', 'theme.css', 'led.css')]
     assets = b''.join(path.read_bytes() for path in files)
     version=hashlib.sha256(assets).hexdigest()[:12]
     page=(ROOT/'web/index.html').read_text().replace('__ASSET_VERSION__',version)
@@ -107,10 +108,37 @@ def index():
 def customer_shop():
     static = ROOT / 'web/static'
     version = hashlib.sha256(b''.join(
-        (static / name).read_bytes() for name in ('shop.js', 'shop.css')
+        (static / name).read_bytes() for name in ('shop.js', 'shop.css', 'led.css')
     )).hexdigest()[:12]
     page = (ROOT / 'web/shop.html').read_text().replace('__ASSET_VERSION__', version)
     return HTMLResponse(page, headers={'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer'})
+
+
+@app.get('/ket-qua-notebook', response_class=HTMLResponse)
+def notebook_evidence():
+    notebook = json.loads(NOTEBOOK.read_text(encoding='utf-8'))
+    tables = {
+        cell['id']: ''.join(output['data']['text/html'])
+        for cell in notebook['cells']
+        if cell.get('id') in {'training-summary', 'comparison-summary'}
+        for output in cell.get('outputs', [])
+        if 'text/html' in output.get('data', {})
+    }
+    assets = b''.join((ROOT / 'web/static' / name).read_bytes() for name in ('shop.css', 'led.css'))
+    page = (ROOT / 'web/notebook.html').read_text(encoding='utf-8')
+    page = (page.replace('__ASSET_VERSION__', hashlib.sha256(assets).hexdigest()[:12])
+            .replace('__RUN_ID__', html.escape(notebook['metadata']['dad_run_id']))
+            .replace('__COMPARISON__', tables['comparison-summary'])
+            .replace('__TRAINING__', tables['training-summary']))
+    return HTMLResponse(page, headers={
+        'Cache-Control': 'no-cache',
+        'Content-Security-Policy': "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'",
+    })
+
+
+@app.get('/api/export/verification.ipynb')
+def export_notebook():
+    return FileResponse(NOTEBOOK, media_type='application/json', filename='kiem_chung_ket_qua_DAD.ipynb')
 
 
 @app.get('/healthz')
@@ -183,6 +211,11 @@ def direction_comparison(request: Request, protocol: Literal["full_catalog", "sa
             for i, profile in enumerate(data.profiles)
         ],
     }
+
+
+@app.get('/api/export/training.csv')
+def export_training():
+    return FileResponse(ROOT / 'artifacts/training.csv', media_type='text/csv', filename='dad_training.csv')
 
 
 @app.get('/api/training')

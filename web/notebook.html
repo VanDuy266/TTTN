@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kết quả từ notebook · DAD</title>
+  <link rel="stylesheet" href="/static/shop.css?v=__ASSET_VERSION__">
+  <link rel="stylesheet" href="/static/led.css?v=__ASSET_VERSION__">
+  <style>
+    .notebook-table { overflow: auto; margin-top: .75rem }
+    .notebook-table table { border-collapse: collapse; width: 100%; text-align: start }
+    .notebook-table :is(td,th) { border: 1px solid var(--line); padding: .55rem .65rem; text-align: start }
+    .notebook-table thead { background: var(--tint) }
+    .notebook-table tbody th { color: var(--muted) }
+    .notebook-source { overflow-wrap: anywhere }
+  </style>
+</head>
+<body>
+  <div class="dad-snow" aria-hidden="true"></div>
+  <header class="shop-header">
+    <div class="wrap top">
+      <a href="/" class="brand" aria-label="DAD, trang giới thiệu">
+        <span class="logo-led"><img src="/static/dad-logo-transparent.png" width="48" height="48" alt=""></span>
+      </a>
+      <nav aria-label="Điều hướng">
+        <a href="/#results/prediction">Bảng dự đoán</a>
+        <a href="/#method/training">Nhật ký huấn luyện</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="panel">
+      <h1>Kết quả từ notebook</h1>
+      <p class="notebook-source">Notebook kiểm chứng lần chạy <strong>__RUN_ID__</strong>. Hai bảng là đầu ra đã lưu của notebook khi đọc dữ liệu trong repo.</p>
+      <div class="row">
+        <a href="/api/export/verification.ipynb">Tải notebook và xem mã đã chạy</a>
+        <a href="https://github.com/VanDuy266/TTTN/blob/main/train.py">Mã huấn luyện trên GitHub</a>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Đánh giá H1–H3 và đối chứng</h2>
+      <p>Nguồn <code>artifacts/web/metrics.csv</code></p>
+      <div class="notebook-table" role="region" aria-label="Bảng đánh giá từ notebook" tabindex="0">__COMPARISON__</div>
+    </section>
+    <section class="panel">
+      <h2>Kết quả huấn luyện theo mô hình</h2>
+      <p>Nguồn <code>artifacts/training.csv</code></p>
+      <div class="notebook-table" role="region" aria-label="Bảng huấn luyện từ notebook" tabindex="0">__TRAINING__</div>
+      <p><a href="/api/export/training.csv">Tải CSV từng vòng huấn luyện</a></p>
+    </section>
+  </main>
+</body>
+</html>
