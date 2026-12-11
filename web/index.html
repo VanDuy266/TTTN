@@ -130,9 +130,7 @@
           </div>
           <article class="landing-evidence">
             <h3>Kết quả trên tập kiểm tra</h3>
-            <a href="#results/trained" class="landing-chart-link" aria-label="Mở kết quả và biểu đồ huấn luyện">
-              <img src="/static/evidence/recall-comparison.png" alt="Tỷ lệ trúng Top 10 của H1–H3 và đối chứng" width="1204" height="728" loading="lazy">
-            </a>
+            <div id="landing-recall-chart" class="live-chart"></div>
           </article>
         </section>
       </main>
@@ -212,23 +210,28 @@
         </footer>
       </div>
     </div>
+    <dialog id="evidence-photo-dialog" aria-labelledby="evidence-photo-title">
+      <form method="dialog"><button type="submit" autofocus>Đóng</button></form>
+      <h2 id="evidence-photo-title"></h2>
+      <p class="photo-dialog-id"></p>
+      <img alt="" referrerpolicy="no-referrer">
+      <p class="photo-dialog-error" hidden>Ảnh chưa tải được.</p>
+    </dialog>
     <template id="trained-evidence-template">
       <section id="trained-evidence" class="trained-evidence" aria-labelledby="trained-title">
         <h3 id="trained-title">Dự án đã huấn luyện</h3>
         <p>Mã lần chạy <strong>__TRAINING_RUN_ID__</strong> · Bảng kết quả đã lưu của dự án</p>
-        <div class="recorded-charts">
-          <figure>
-            <a href="/static/evidence/recall-comparison.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ tỷ lệ tìm trúng">
-              <img src="/static/evidence/recall-comparison.png" alt="Số ca trúng Top 10 của H1, H2, H3 và đối chứng trên toàn danh mục và trên 100 ứng viên" width="1204" height="728" loading="lazy">
-            </a>
-            <figcaption>Tập kiểm tra · <a href="/api/export/metrics.csv">CSV kết quả</a></figcaption>
-          </figure>
-          <figure>
-            <a href="/static/evidence/training-validation.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ huấn luyện">
-              <img src="/static/evidence/training-validation.png" alt="NDCG xác thực ở từng vòng của H1 M1, M2, M3 và H2; chấm lớn đánh dấu điểm cao nhất" width="1204" height="728" loading="lazy">
-            </a>
-            <figcaption>Tập xác thực · <a href="/api/export/training.csv">CSV từng vòng</a></figcaption>
-          </figure>
+        <div class="interactive-charts">
+          <section class="live-chart" aria-labelledby="trained-recall-title">
+            <h4 id="trained-recall-title">Tìm trúng Top 10</h4>
+            <div id="trained-recall-chart"></div>
+            <a href="/api/export/metrics.csv">CSV kết quả</a>
+          </section>
+          <section class="live-chart" aria-labelledby="trained-training-title">
+            <h4 id="trained-training-title">Nhật ký huấn luyện</h4>
+            <div id="trained-training-chart"></div>
+            <a href="/api/export/training.csv">CSV từng vòng</a>
+          </section>
         </div>
         <details class="disclosure">
           <summary>Xem bảng số liệu của hai biểu đồ</summary>

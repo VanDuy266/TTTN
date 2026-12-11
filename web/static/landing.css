@@ -395,12 +395,3 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-products a:is(:hover,:focus-visible) { translate: 0 }
 }
-
-.landing-chart-link { display: block; margin-top: 9px }
-.landing-chart-link img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 7px;
-  border: 1px solid var(--border);
-}

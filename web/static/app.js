@@ -718,6 +718,28 @@ function productPhoto(item) {
   return `<span class="product-photo">${image}</span>`;
 }
 
+function inspectProductPhoto(item) {
+  if (!item.photo_url) return productPhoto(item);
+  return `<button type="button" class="photo-inspect" data-photo-view="${h(item.photo_url)}"
+    data-product-title="${h(item.title)}" data-product-id="${h(item.item_id)}"
+    aria-haspopup="dialog" aria-label="Xem ảnh ${h(item.title)}">${productPhoto(item)}</button>`;
+}
+
+document.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-photo-view]");
+  if (!trigger) return;
+  const dialog = $("#evidence-photo-dialog");
+  const photo = $("img", dialog);
+  const title = trigger.dataset.productTitle;
+  photo.hidden = false;
+  $(".photo-dialog-error", dialog).hidden = true;
+  photo.alt = title;
+  $("#evidence-photo-title").textContent = title;
+  $(".photo-dialog-id", dialog).textContent = `Mã sản phẩm ${trigger.dataset.productId}`;
+  photo.src = trigger.dataset.photoView;
+  dialog.showModal();
+});
+
 document.addEventListener("error", (event) => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement) || !image.parentElement?.matches(".product-photo")) return;
@@ -804,7 +826,7 @@ function bindEvidenceCase() {
       next.disabled = profiles.length < 2;
       body.innerHTML = `
         <div class="evidence-target">
-          ${productPhoto(data.target)}
+          ${inspectProductPhoto(data.target)}
           <div><strong>Sản phẩm thực tế</strong><h4>${h(data.target.title)}</h4>
           <p>${h(data.profile_id)} · ${num(data.history.length)} tương tác trước đó · ${num(data.candidate_count)} ứng viên · Mã ${h(data.target.item_id)}</p></div>
         </div>
@@ -814,7 +836,7 @@ function bindEvidenceCase() {
           return `<article class="evidence-model" data-case-result="${h(direction.id)}">
             <header><strong>${h(direction.id.toUpperCase())}</strong><span>Gợi ý số 1</span></header>
             <figure class="evidence-leader">
-              ${productPhoto(result.top10[0])}
+              ${inspectProductPhoto(result.top10[0])}
               <figcaption title="${h(result.top10[0].title)}">${h(result.top10[0].title)}</figcaption>
             </figure>
             <p class="evidence-rank"><strong>Mục tiêu: hạng ${num(result.rank)}</strong><span>${result.hit10 ? "Trúng Top 10" : "Ngoài Top 10"}</span></p>
@@ -824,7 +846,7 @@ function bindEvidenceCase() {
             <details><summary>Xem 10 món gợi ý</summary>
             <p class="evidence-case-note">${h(result.name)} · NDCG ${decimal(result.ndcg10)}${outsideLearned ? " · Mục tiêu ngoài bộ sản phẩm đã học" : ""}</p>
             <ol class="evidence-items">${result.top10.map((item) =>
-              `<li${item.is_target ? ' class="target-item"' : ""}><div>${productPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}<small>Mã ${h(item.item_id)} · Điểm ${decimal(item.score)}</small></span></div></li>`
+              `<li${item.is_target ? ' class="target-item"' : ""}><div>${inspectProductPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}<small>Mã ${h(item.item_id)} · Điểm ${decimal(item.score)}</small></span></div></li>`
             ).join("")}</ol></details>
           </article>`;
         }).join("")}</div>
@@ -847,7 +869,7 @@ function bindEvidenceCase() {
           <summary>Xem lịch sử trước dự đoán (${num(data.history.length)} tương tác)</summary>
           <p class="evidence-case-note">Lịch sử chỉ gồm tương tác trước mốc kiểm tra. Dữ liệu hiện chưa xác minh đơn vị của mốc thời gian.</p>
           ${data.history.length ? `<ol class="evidence-items">${data.history.map((item) =>
-            `<li><div>${productPhoto(item)}<span>${h(item.title)}<small>Mã ${h(item.item_id)} · Mốc ${num(item.timestamp)}</small></span></div></li>`
+            `<li><div>${inspectProductPhoto(item)}<span>${h(item.title)}<small>Mã ${h(item.item_id)} · Mốc ${num(item.timestamp)}</small></span></div></li>`
           ).join("")}</ol>` : "<p>Hồ sơ này chưa có tương tác trước thời điểm kiểm tra.</p>"}
         </details>`;
     } catch (error) {
@@ -879,6 +901,162 @@ function bindEvidenceCase() {
   load();
 }
 
+let trainingRequest;
+function getTrainingData() {
+  if (!trainingRequest) {
+    trainingRequest = api("/api/training");
+    trainingRequest.catch(() => { trainingRequest = null; });
+  }
+  return trainingRequest;
+}
+
+function renderBars(host, rows, max, selectedIndex = 0) {
+  if (!rows.length) {
+    host.textContent = "Chưa có số liệu.";
+    return;
+  }
+  host.innerHTML = `
+    <div class="live-bars">${rows.map((row, index) => `
+      <button type="button" data-chart-row="${index}" class="live-bar" aria-pressed="false" aria-label="${h(row.detail)}" title="${h(row.detail)}">
+        <span>${h(row.label)}</span><span class="live-bar-track" aria-hidden="true"><span class="bar-color-${index % 4}" style="--bar-fill:${Math.max(0, 100 * row.value / max)}%"></span></span>
+        <strong>${h(row.valueLabel)}</strong>
+      </button>`).join("")}</div>
+    <p class="live-chart-value" aria-live="polite"></p>`;
+  const output = $(".live-chart-value", host);
+  const buttons = $$("[data-chart-row]", host);
+  const highlight = (index) => {
+    buttons.forEach((button, current) => button.setAttribute("aria-pressed", String(current === index)));
+    output.textContent = rows[index].detail;
+  };
+  buttons.forEach((button, index) => {
+    button.onclick = button.onfocus = () => highlight(index);
+  });
+  highlight(selectedIndex);
+}
+
+function bindRecallChart(host) {
+  host.innerHTML = `<label>Phạm vi<select aria-label="Phạm vi biểu đồ Top 10">
+    <option value="full_catalog">Toàn bộ danh mục</option><option value="sampled100">100 ứng viên</option>
+    </select></label><div class="live-recall-body"></div>`;
+  const scope = $("select", host);
+  const body = $(".live-recall-body", host);
+  let version = 0;
+  async function update() {
+    const current = ++version;
+    const protocol = scope.value;
+    body.innerHTML = loading("Đang tải số liệu…");
+    try {
+      const [directions, metrics] = await Promise.all([getDirectionComparison(protocol), getMetrics(protocol)]);
+      if (!host.isConnected || current !== version) return;
+      const content = metrics.rows.find(({ model }) => model === "content");
+      const rows = [
+        ...directions.directions.map(({ id, hits, recall }) => ({ label: id.toUpperCase(), hits, recall })),
+        { label: "Đối chứng", hits: content.hits10, recall: content.recall10 },
+      ];
+      renderBars(body, rows.map(({ label, hits, recall }) => ({
+        label, value: recall, valueLabel: pct(recall),
+        detail: `${label} · ${num(hits)}/${num(directions.users)} ca trúng · ${pct(recall)}`,
+      })), 1, 2);
+    } catch (error) {
+      if (!host.isConnected || current !== version) return;
+      body.innerHTML = errorBlock(error, "retry-recall-chart");
+      $("button", body)?.addEventListener("click", update);
+    }
+  }
+  scope.onchange = update;
+  update();
+}
+
+class DadTrainingPlot extends HTMLElement {
+  connectedCallback() {
+    if (this.resize) return;
+    this.resize = new ResizeObserver(() => this.draw());
+    this.resize.observe(this);
+  }
+  disconnectedCallback() {
+    this.resize?.disconnect();
+    this.resize = null;
+  }
+  draw() {
+    const canvas = $("canvas", this);
+    if (!canvas || !this.points || !this.clientWidth) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = this.clientWidth;
+    const height = this.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    ctx.beginPath();
+    this.points.forEach(({ x, y }, index) => {
+      if (index) ctx.lineTo(width * x / 100, height * y / 100);
+      else ctx.moveTo(width * x / 100, height * y / 100);
+    });
+    ctx.strokeStyle = "#35b69d";
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+  }
+}
+customElements.define("dad-training-plot", DadTrainingPlot);
+
+async function bindTrainingChart(host) {
+  host.innerHTML = loading("Đang tải nhật ký…");
+  try {
+    const data = await getTrainingData();
+    if (!host.isConnected) return;
+    const variants = {
+      "H1 base": "H1 · M1", "H1 gap": "H1 · M2", "H1 decay": "H1 · M3", "H2 LightGCN-Text": "H2",
+    };
+    host.innerHTML = `<div class="live-chart-options">
+        <label>Mô hình<select aria-label="Mô hình trên biểu đồ">${options([...new Set(data.rows.map((row) => row.model))]
+          .map((name) => [name, variants[name] || name]))}</select></label>
+        <label>Chỉ số<select aria-label="Chỉ số huấn luyện"><option value="val_ndcg">NDCG xác thực</option><option value="loss">Loss huấn luyện</option></select></label>
+      </div><div class="live-training-body"></div>`;
+    const [model, metric] = $$("select", host);
+    const body = $(".live-training-body", host);
+    const update = () => {
+      const rows = data.rows.filter((row) => row.model === model.value);
+      const key = metric.value;
+      const peak = Math.max(...(key === "loss" ? rows : data.rows).map((row) => row[key])) || 1;
+      const points = rows.map((row, index) => ({
+        x: 5 + 90 * index / Math.max(1, rows.length - 1), y: 92 - row[key] / peak * 84,
+      }));
+      body.innerHTML = `<p class="live-chart-scale">Trục dọc 0–${decimal(peak)}</p>
+        <dad-training-plot><canvas aria-hidden="true"></canvas>${points.map(({ x, y }, index) =>
+          `<button class="live-point" type="button" style="--x:${x}%;--y:${y}%" aria-pressed="false"
+            aria-label="Vòng ${num(rows[index].epoch)} · ${decimal(rows[index][key])}" title="Vòng ${num(rows[index].epoch)} · ${decimal(rows[index][key])}"></button>`
+        ).join("")}</dad-training-plot>
+        <label class="live-epoch-picker">Chọn vòng<input type="range" min="0" max="${rows.length - 1}" value="0"></label>
+        <p class="live-chart-value" aria-live="polite"></p>`;
+      const plot = $("dad-training-plot", body);
+      const picker = $("input", body);
+      const output = $(".live-chart-value", body);
+      const buttons = $$(".live-point", plot);
+      const highlight = (index) => {
+        buttons.forEach((button, current) => button.setAttribute("aria-pressed", String(current === index)));
+        picker.value = String(index);
+        picker.setAttribute("aria-valuetext", `Vòng ${num(rows[index].epoch)}`);
+        output.textContent = `Vòng ${num(rows[index].epoch)} · NDCG ${decimal(rows[index].val_ndcg)} · Loss ${decimal(rows[index].loss)}`;
+      };
+      buttons.forEach((button, index) => {
+        button.onclick = button.onfocus = () => highlight(index);
+      });
+      picker.oninput = () => highlight(picker.valueAsNumber);
+      plot.points = points;
+      plot.draw();
+      highlight(0);
+    };
+    model.onchange = metric.onchange = update;
+    update();
+  } catch (error) {
+    if (host.isConnected) {
+      host.innerHTML = errorBlock(error, "retry-training-chart");
+      $("button", host)?.addEventListener("click", () => bindTrainingChart(host));
+    }
+  }
+}
+
 async function results() {
   const generation = state.generation;
   $("#main").innerHTML =
@@ -896,6 +1074,8 @@ async function results() {
     )}</select></div><a href="/api/export/metrics.csv" class="btn btn-outline">Xuất toàn bộ CSV</a><a id="report-link" href="/api/export/report.md?protocol=${state.protocol}&cohort=${state.cohort}" class="btn">Tải nhận xét và kết quả</a></div><div class="study-strip" id="metric-context"></div><div id="metrics-body">${loading()}</div>`;
   bindEvidenceCase();
   $("#trained-evidence-slot").replaceWith($("#trained-evidence-template").content.cloneNode(true));
+  bindRecallChart($("#trained-recall-chart"));
+  bindTrainingChart($("#trained-training-chart"));
   const journal = $("#trained-journal");
   journal.ontoggle = () => {
     if (!journal.open) return;
@@ -1129,12 +1309,9 @@ async function methodology() {
       <div><h2 id="training-title">Nhật ký huấn luyện</h2><p>Nguồn <code>artifacts/training.csv</code> · Lần chạy ${h(b.run_id)}</p></div>
       <div><label for="training-model">Mô hình</label><select id="training-model" disabled></select></div>
     </div>
-    <figure class="recorded-training">
-      <a href="/static/evidence/training-validation.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ huấn luyện">
-        <img src="/static/evidence/training-validation.png" alt="NDCG xác thực theo từng vòng của H1 M1, M2, M3 và H2" width="1204" height="728" loading="lazy">
-      </a>
-      <figcaption>Vẽ từ nhật ký huấn luyện đã lưu.</figcaption>
-    </figure>
+    <section class="live-chart live-chart-method" aria-label="Biểu đồ huấn luyện tương tác">
+      <div id="method-training-chart"></div>
+    </section>
     <div id="training-log" aria-live="polite">${loading()}</div>
     <p class="table-caption">Chọn H1 hoặc H2 để xem từng vòng. Chọn mục trọng số H2 hoặc H3 để xem các cấu hình đã thử trên tập xác thực.</p>
     <div class="hero-actions"><a class="btn btn-outline" href="/api/export/training.csv">Tải nhật ký huấn luyện</a><a class="btn btn-outline" href="#results/trained">Xem dự án đã huấn luyện</a><a class="btn btn-outline" href="#results/prediction">Mở bảng dự đoán</a></div>
@@ -1150,6 +1327,7 @@ async function methodology() {
     while (card.firstChild) details.append(card.firstChild);
     card.append(details);
   });
+  bindTrainingChart($("#method-training-chart"));
   loadTrainingJournal();
 }
 
@@ -1158,7 +1336,7 @@ async function loadTrainingJournal() {
   const log = $("#training-log");
   log.innerHTML = loading("Đang tải nhật ký…");
   try {
-    const data = await api("/api/training");
+    const data = await getTrainingData();
     if (!log.isConnected) return;
     const series = new Map();
     for (const row of data.rows) {
@@ -1175,7 +1353,17 @@ async function loadTrainingJournal() {
     picker.disabled = false;
     const renderLog = () => {
       if (Object.hasOwn(data.selection, picker.value)) {
-        log.innerHTML = renderWeightSelection(picker.value, data.selection[picker.value]);
+        const direction = picker.value;
+        const { rows, chosen } = data.selection[direction];
+        log.innerHTML = renderWeightSelection(direction, { rows, chosen });
+        const chart = $(".live-selection-chart", log);
+        const selected = rows.findIndex((row) => Object.entries(chosen).every(([key, value]) => Math.abs(row[key] - value) < 1e-9));
+        renderBars(chart, rows.map((row, index) => ({
+          label: `Cấu hình ${num(index + 1)}`, value: row.val_ndcg, valueLabel: decimal(row.val_ndcg),
+          detail: direction === "h3"
+            ? `H1 ${pct(row.h1_weight)} · H2 ${pct(row.h2_weight)} · Phổ biến ${pct(row.popularity_weight)} · NDCG ${decimal(row.val_ndcg)}${index === selected ? " · Được chọn" : ""}`
+            : `Đồ thị ${pct(row.graph_weight)} · Nội dung ${pct(1 - row.graph_weight)} · NDCG ${decimal(row.val_ndcg)}${index === selected ? " · Được chọn" : ""}`,
+        })), Math.max(...rows.map((row) => row.val_ndcg), .001), Math.max(0, selected));
         return;
       }
       const rows = series.get(picker.value);
@@ -1204,9 +1392,7 @@ function renderWeightSelection(direction, { rows, chosen }) {
   return `<p><strong>${direction.toUpperCase()} · ${num(rows.length)} cấu hình đã thử.</strong>
     ${h3 ? "H3 phối hợp điểm của các nhánh. Dòng được chọn lấy từ cấu hình dự án đã lưu."
       : "Nhóm thử các cách phối hợp điểm đồ thị và nội dung trên tập xác thực."}</p>
-    ${h3 ? `<figure class="recorded-training"><a href="/static/evidence/h3-validation.png" target="_blank" rel="noopener" aria-label="Mở lớn biểu đồ thử trọng số H3">
-      <img src="/static/evidence/h3-validation.png" alt="NDCG xác thực của từng bộ trọng số H3, có đánh dấu cấu hình được chọn" width="1204" height="623" loading="lazy">
-    </a><figcaption>Nguồn <code>artifacts/h3_selection.csv</code></figcaption></figure>` : ""}
+    <section class="live-chart live-chart-method" aria-label="Thử trọng số ${direction.toUpperCase()}"><div class="live-selection-chart"></div></section>
     <div class="table-wrap"><table class="metrics-table">
       <thead><tr>${columns.map(([, label]) => `<th scope="col">${label}</th>`).join("")}
         <th scope="col">NDCG xác thực</th><th scope="col">Cấu hình</th></tr></thead>
@@ -1701,6 +1887,8 @@ function render() {
   landing.hidden = showLab;
   if (!showLab) {
     showLandingSteps(landing);
+    const chart = $("#landing-recall-chart");
+    if (!chart.hasChildNodes()) bindRecallChart(chart);
     setMenu(false);
     const section = document.getElementById(route);
     if (section) section.scrollIntoView();
@@ -1880,5 +2068,10 @@ themeControls.forEach((button) => button.addEventListener("click", () => {
     localStorage.setItem("dad-theme", dark ? "dark" : "light");
   } catch {}
 }));
+const photoDialog = $("#evidence-photo-dialog");
+$("img", photoDialog).onerror = () => {
+  $("img", photoDialog).hidden = true;
+  $(".photo-dialog-error", photoDialog).hidden = false;
+};
 applyTheme(document.documentElement.dataset.theme === "dark");
 render();

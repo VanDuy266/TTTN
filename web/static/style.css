@@ -4461,37 +4461,105 @@ input::placeholder {
   font-size: .9rem;
   line-height: 1.3;
 }
-.recorded-charts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: 12px;
-  margin-block: 8px 14px;
-}
-.recorded-charts figure, .recorded-training {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-}
-.recorded-training { width: min(100%, 720px); margin-block: 10px }
-.recorded-charts img, .recorded-training img { display: block; width: 100%; height: auto }
-.recorded-charts figure > a, .recorded-training > a {
-  display: block;
-  border: 0;
-  padding: 0;
-  border-radius: 0;
-}
-.recorded-charts figcaption, .recorded-training figcaption {
-  padding: 6px 10px;
-  color: var(--muted);
-  font-size: .85rem;
-}
-.trained-evidence .recorded-charts figcaption a { padding: 2px 5px }
-
 @media (max-width: 650px) {
-  .recorded-charts { grid-template-columns: minmax(0,1fr) }
   .evidence-target { grid-template-columns: minmax(64px, 80px) minmax(0, 1fr) }
   .evidence-model[data-case-result] .evidence-leader .product-photo { height: 132px }
 }
+
+.interactive-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 8px 14px;
+}
+.live-chart {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--paper);
+}
+.live-chart-method { margin-block: 12px }
+.live-chart label { display: grid; gap: 4px; min-width: 0 }
+.live-chart select { width: 100%; min-width: 0 }
+.live-chart-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.live-bars { display: grid; gap: 5px; margin-block: 9px }
+.live-bar {
+  display: grid;
+  grid-template-columns: minmax(3em, 6.2em) minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+.live-bar[aria-pressed="true"] { border-color: var(--led-teal); box-shadow: 0 0 8px var(--led-glow) }
+.live-bar strong { font-variant-numeric: tabular-nums }
+.live-bar-track { overflow: hidden; display: block; height: 10px; border-radius: 9px; background: var(--active-surface, var(--bg)); }
+.live-bar-track > span { display: block; height: 100%; width: var(--bar-fill); border-radius: inherit; background: var(--led-teal) }
+.live-bar-track .bar-color-0 { background: #4d8dd0 }
+.live-bar-track .bar-color-1 { background: #a877d6 }
+.live-bar-track .bar-color-3 { background: #c88442 }
+.live-chart-value { min-height: 2.7em; margin: 9px 0 3px; color: var(--ink); font-weight: 650 }
+.live-chart-scale { margin: 8px 0 2px; color: var(--muted); font-size: .83em }
+dad-training-plot {
+  display: block;
+  position: relative;
+  height: 142px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: repeating-linear-gradient(to bottom, var(--paper) 0 calc(25% - 1px), var(--border) calc(25% - 1px) 25%);
+}
+dad-training-plot canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.live-point {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.live-point::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--led-teal) }
+.live-point[aria-pressed="true"] { z-index: 1 }
+.live-point[aria-pressed="true"]::before { width: 12px; height: 12px; background: var(--led-gold); box-shadow: 0 0 0 3px var(--led-glow) }
+.live-epoch-picker { margin-top: 8px }
+.live-epoch-picker input { padding: 0; accent-color: var(--led-teal); width: 100% }
+.photo-inspect {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.photo-inspect:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--led-teal), 0 0 12px var(--led-glow) }
+.evidence-items .photo-inspect { width: 30px; flex-shrink: 0 }
+#evidence-photo-dialog {
+  width: min(620px, calc(100% - 24px));
+  max-height: 90dvh;
+  padding: 14px;
+  border: 1px solid var(--led-teal);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#evidence-photo-dialog::backdrop { background: #101c19c9 }
+#evidence-photo-dialog form { display: flex; justify-content: flex-end }
+#evidence-photo-dialog h2 { overflow-wrap: anywhere }
+#evidence-photo-dialog img { display: block; width: 100%; height: min(54vh, 430px); object-fit: contain; border-radius: 7px; background: #fff }
+#evidence-photo-dialog img[hidden] { display: none }
+
+@media (max-width: 840px) { .interactive-charts { grid-template-columns: minmax(0, 1fr) } }
