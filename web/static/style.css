@@ -4469,3 +4469,28 @@ input::placeholder {
 @media (prefers-reduced-motion: reduce) {
   .evidence-track > span, .evidence-positions .target-position { animation: none }
 }
+
+.evidence-guide, .evidence-history {
+  margin-block: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.evidence-guide summary, .evidence-history summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 700;
+}
+.evidence-guide dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+.evidence-guide dt { font-weight: 700 }
+.evidence-guide dd { margin: 0; color: var(--muted) }
+.evidence-items small { display: block; color: var(--muted) }
+@media (max-width: 680px) {
+  .evidence-guide dl { grid-template-columns: 1fr; gap: 4px }
+  .evidence-guide dd { margin-bottom: 9px }
+}

@@ -770,6 +770,16 @@ function evidencePanel() {
       <div id="evidence-case-body" aria-live="polite" aria-busy="true"></div>
     </section>
     <div id="evidence-chart">${loading("Đang tải số liệu đánh giá…")}</div>
+    <details class="evidence-guide">
+      <summary>Cách dùng từng chức năng</summary>
+      <dl>
+        <dt>Chạy mô hình</dt><dd>Chọn H1, H2, H3 hoặc Tất cả. Chọn phạm vi, mở ca trúng/chưa trúng hoặc nhập mã hồ sơ trong Tùy chọn nâng cao.</dd>
+        <dt>Đọc chỉ số</dt><dd><strong>Tỷ lệ trúng</strong> đếm ca có mục tiêu trong Top 10. <strong>Điểm thứ hạng</strong> cho điểm cao hơn nếu mục tiêu đứng gần đầu. <strong>Độ phủ</strong> cho biết có bao nhiêu phần danh mục được gợi ý.</dd>
+        <dt>Kiểm chứng kết quả</dt><dd>Đọc lịch sử, mã sản phẩm mục tiêu và danh sách 10 món. Dùng bảng CSV bên dưới để đối chiếu số liệu toàn tập. Xem giới hạn của dữ liệu ở mục Nhận xét và cải tiến.</dd>
+        <dt>Dùng trong cửa hàng</dt><dd>Ở Cửa hàng thử, chọn hồ sơ rồi xem gợi ý H3, thêm giỏ và tạo đơn mô phỏng. Trang Tìm sản phẩm hỗ trợ tìm theo tên, nhóm hoặc xem các món cùng nhóm.</dd>
+      </dl>
+      <div class="hero-actions"><a href="#method">Dữ liệu và cấu hình mô hình</a><a href="#discussion">Nhận xét và cải tiến</a><a href="#store">Cửa hàng thử</a></div>
+    </details>
     <div class="evidence-notes">
       <div><h3>Dùng được vào đâu?</h3><p>Xếp danh sách ứng viên, xem thứ hạng từng sản phẩm và kiểm tra một ca tìm trúng hoặc chưa trúng để hiểu cách chấm.</p><a href="#experiment">Mở ví dụ thực nghiệm</a></div>
       <div><h3>Ứng dụng cho khách mới</h3><p>Khách có thể tìm theo tên, nhóm hàng hoặc một món quan tâm. Mục món liên quan dùng nhóm hàng và từ trong tên sản phẩm. H3 theo hồ sơ nghiên cứu nằm ở cửa hàng thử.</p><a href="/shop">Mở danh mục sản phẩm</a></div>
@@ -813,7 +823,7 @@ function bindEvidenceCase() {
         <div class="evidence-target">
           ${productPhoto(data.target)}
           <div><strong>Sản phẩm thực tế</strong><h4>${h(data.target.title)}</h4>
-          <p>${h(data.profile_id)} · ${num(data.history.length)} tương tác trước đó · ${num(data.candidate_count)} ứng viên</p></div>
+          <p>${h(data.profile_id)} · ${num(data.history.length)} tương tác trước đó · ${num(data.candidate_count)} ứng viên · Mã ${h(data.target.item_id)}</p></div>
         </div>
         ${data.fallback ? '<p class="evidence-case-note">Hồ sơ chưa có lịch sử. Ba hướng dùng chung điểm độ phổ biến cho ca này.</p>' : ""}
         <div class="evidence-models">${comparison.directions.map((direction) => {
@@ -826,14 +836,23 @@ function bindEvidenceCase() {
             <ol class="evidence-positions" aria-label="10 vị trí đầu">${Array.from({length: comparison.top_k}, (_, i) =>
               `<li${i + 1 === result.rank ? ` class="target-position" aria-label="Hạng ${i + 1}, sản phẩm thực tế"` : ""}>${i + 1}</li>`
             ).join("")}</ol>
-            <details><summary>Xem 10 món gợi ý</summary><ol class="evidence-items">${result.top10.map((item) =>
-              `<li${item.is_target ? ' class="target-item"' : ""}><div>${productPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}</span></div></li>`
+            <details><summary>Xem 10 món gợi ý</summary>
+            <p class="evidence-case-note"><strong>Điểm thứ hạng của ca:</strong> ${decimal(result.ndcg10)}. Điểm từng món dùng để xếp thứ tự trong mô hình này.</p>
+            <ol class="evidence-items">${result.top10.map((item) =>
+              `<li${item.is_target ? ' class="target-item"' : ""}><div>${productPhoto(item)}<span>${h(item.title)}${item.is_target ? "<strong>Sản phẩm thực tế</strong>" : ""}<small>Mã ${h(item.item_id)} · Điểm ${decimal(item.score)}</small></span></div></li>`
             ).join("")}</ol></details>
           </article>`;
         }).join("")}</div>
         <p class="evidence-case-note"><strong>Cách đọc.</strong> ${h3.hit10
           ? `Ô số ${num(h3.rank)} sáng lên vì H3 xếp sản phẩm thực tế ở vị trí đó.`
-          : `H3 xếp sản phẩm thực tế ở hạng ${num(h3.rank)}, ngoài 10 vị trí được tính trúng.`} Xem biểu đồ bên dưới để đọc kết quả toàn tập.</p>`;
+          : `H3 xếp sản phẩm thực tế ở hạng ${num(h3.rank)}, ngoài 10 vị trí được tính trúng.`} Xem biểu đồ bên dưới để đọc kết quả toàn tập.</p>
+        <details class="evidence-history">
+          <summary>Xem lịch sử trước dự đoán (${num(data.history.length)} tương tác)</summary>
+          <p class="evidence-case-note">Lịch sử chỉ gồm tương tác trước mốc kiểm tra. Dữ liệu hiện chưa xác minh đơn vị của mốc thời gian.</p>
+          ${data.history.length ? `<ol class="evidence-items">${data.history.map((item) =>
+            `<li><div>${productPhoto(item)}<span>${h(item.title)}<small>Mã ${h(item.item_id)} · Mốc ${num(item.timestamp)}</small></span></div></li>`
+          ).join("")}</ol>` : "<p>Hồ sơ này chưa có tương tác trước thời điểm kiểm tra.</p>"}
+        </details>`;
     } catch (error) {
       if (body.isConnected && request === version) {
         body.innerHTML = errorBlock(error, "retry-evidence-case");
